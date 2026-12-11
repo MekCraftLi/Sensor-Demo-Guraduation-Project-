@@ -1,5 +1,5 @@
 #include "core/data_store.hpp"
-#include "core/reg_io.hpp"
+#include "core/hal_io.hpp"
 #include <math.h>
 
 namespace core {
@@ -28,7 +28,7 @@ void DataStore::updateDht22(float temp_c, float humi_rh, bool online) noexcept {
             dirty_mask_ |= DirtyBit::kTemp;
         }
     }
-    data_.last_tick_ms = reg::nowMs();
+    data_.last_tick_ms = hal::nowMs();
     recomputeDerivedAndAlarm();
 }
 
@@ -40,7 +40,7 @@ void DataStore::updateBh1750(float lux, bool online) noexcept {
     } else {
         data_.online_bits &= static_cast<uint8_t>(~OnlineBit::kBh1750);
     }
-    data_.last_tick_ms = reg::nowMs();
+    data_.last_tick_ms = hal::nowMs();
     recomputeDerivedAndAlarm();
 }
 
@@ -57,7 +57,7 @@ void DataStore::updateBmp280(float pressure_hpa, float bmp_temp_c, bool online) 
     } else {
         data_.online_bits &= static_cast<uint8_t>(~OnlineBit::kBmp280);
     }
-    data_.last_tick_ms = reg::nowMs();
+    data_.last_tick_ms = hal::nowMs();
     recomputeDerivedAndAlarm();
 }
 

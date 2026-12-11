@@ -3,10 +3,11 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "spi.h"
+#include "stm32f1xx_hal.h"
 
 namespace drv {
 
-// 自研 ST7789 驱动（不复用厂商例程）：SPI3 使用 HAL DMA，CS/DC 与背光 TIM4_CH2 直驱寄存器
+// 自研 ST7789 驱动（纯 HAL API）：SPI3 使用 HAL DMA，CS/DC 使用 HAL_GPIO，背光使用 TIM4_CH2 HAL PWM
 class St7789 {
 public:
     explicit St7789(SPI_HandleTypeDef& hspi) noexcept : hspi_(hspi) {}
@@ -27,6 +28,7 @@ private:
     void writeDataByte(uint8_t byte) noexcept;
 
     SPI_HandleTypeDef& hspi_;
+    TIM_HandleTypeDef  htim4_{};
     volatile bool      dma_busy_ = false;
 };
 

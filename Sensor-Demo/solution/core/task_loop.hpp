@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "core/reg_io.hpp"
+#include "core/hal_io.hpp"
 
 namespace core {
 
@@ -12,7 +12,7 @@ public:
         : period_ms_(period_ms), last_ms_(0U), started_(false) {}
 
     bool due() noexcept {
-        const uint32_t now = reg::nowMs();
+        const uint32_t now = hal::nowMs();
         if (!started_) {
             started_ = true;
             last_ms_ = now;
@@ -26,7 +26,7 @@ public:
     }
 
     void reset() noexcept {
-        last_ms_ = reg::nowMs();
+        last_ms_ = hal::nowMs();
         started_ = true;
     }
 

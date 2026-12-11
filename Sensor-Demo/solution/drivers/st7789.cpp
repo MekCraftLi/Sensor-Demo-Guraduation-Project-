@@ -1,8 +1,7 @@
 #include "drivers/st7789.hpp"
 #include "drivers/st7789_regs.hpp"
 #include "config/board_pins.hpp"
-#include "core/reg_io.hpp"
-#include "stm32f1xx.h"
+#include "core/hal_io.hpp"
 
 namespace drv {
 
@@ -11,44 +10,62 @@ St7789* g_st7789_instance = nullptr;
 }
 
 void St7789::initControlPinsAndPwm() noexcept {
-    // 使能 GPIOD、AFIO、TIM4 时钟
-    RCC->APB2ENR |= RCC_APB2ENR_IOPDEN | RCC_APB2ENR_AFIOEN;
-    RCC->APB1ENR |= RCC_APB1ENR_TIM4EN;
+    __HAL_RCC_GPIOD_CLK_ENABLE();
+    __HAL_RCC_AFIO_CLK_ENABLE();
+    __HAL_RCC_TIM4_CLK_ENABLE();
 
-    // PD11 (CS), PD12 (DC): 通用推挽输出 50 MHz (MODE=11, CNF=00 -> 0x3)
-    // PD13 (BL): 复用推挽输出 50 MHz (MODE=11, CNF=10 -> 0xB) -> TIM4_CH2 Remap
-    GPIOD->CRH = (GPIOD->CRH & ~(0xFFFUL << 12U)) | (0xB33UL << 12U);
-    core::reg::LcdCsPin::high();
-    core::reg::LcdDcPin::high();
+    // PD11 (CS), PD12 (DC): 推挽输出
+    GPIO_InitTypeDef gpio{};
+    gpio.Pin   = cfg::board::kLcdCsPin | cfg::board::kLcdDcPin;
+    gpio.Mode  = GPIO_MODE_OUTPUT_PP;
+    gpio.Pull  = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(cfg::board::kLcdCsPort, &gpio);
 
-    // 开启 TIM4 完全重映射 (PD12..PD15 -> TIM4_CH1..CH4，仅启用 CH2=PD13)
-    AFIO->MAPR |= AFIO_MAPR_TIM4_REMAP;
+    core::hal::writeLcdCs(true);
+    core::hal::writeLcdDc(true);
+
+    // PD13 (BL): 复用推挽输出 -> TIM4_CH2 Remap PWM
+    gpio.Pin   = cfg::board::kLcdBlPin;
+    gpio.Mode  = GPIO_MODE_AF_PP;
+    gpio.Pull  = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(cfg::board::kLcdBlPort, &gpio);
+
+    __HAL_AFIO_REMAP_TIM4_ENABLE();
 
     // TIM4_CH2 PWM1: 72 MHz / 72 = 1 MHz, ARR = 999 -> 1 kHz PWM
-    TIM4->CR1   = 0U;
-    TIM4->PSC   = (cfg::board::kSysClkHz / 1'000'000UL) - 1UL;
-    TIM4->ARR   = cfg::board::kBacklightArr;
-    TIM4->CCR2  = 0U; // 上电完成清屏前先熄灭背光防花屏
-    TIM4->CCMR1 = (TIM4->CCMR1 & ~0xFF00U) | (0x68U << 8U); // OC2M=PWM1 (110), OC2PE=1
-    TIM4->CCER  = TIM_CCER_CC2E;
-    TIM4->CR1   = TIM_CR1_ARPE | TIM_CR1_CEN;
-    TIM4->EGR   = TIM_EGR_UG;
+    htim4_.Instance               = TIM4;
+    htim4_.Init.Prescaler         = static_cast<uint32_t>((cfg::board::kSysClkHz / 1'000'000UL) - 1UL);
+    htim4_.Init.CounterMode       = TIM_COUNTERMODE_UP;
+    htim4_.Init.Period            = cfg::board::kBacklightArr;
+    htim4_.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+    htim4_.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+    (void)HAL_TIM_PWM_Init(&htim4_);
+
+    TIM_OC_InitTypeDef oc{};
+    oc.OCMode     = TIM_OCMODE_PWM1;
+    oc.Pulse      = 0U; // 清屏前先关背光防花屏
+    oc.OCPolarity = TIM_OCPOLARITY_HIGH;
+    oc.OCFastMode = TIM_OCFAST_DISABLE;
+    (void)HAL_TIM_PWM_ConfigChannel(&htim4_, &oc, TIM_CHANNEL_2);
+    (void)HAL_TIM_PWM_Start(&htim4_, TIM_CHANNEL_2);
 }
 
 void St7789::writeCmd(uint8_t cmd) noexcept {
     waitIdle();
-    core::reg::LcdCsPin::low();
-    core::reg::LcdDcPin::low();
+    core::hal::writeLcdCs(false);
+    core::hal::writeLcdDc(false);
     (void)HAL_SPI_Transmit(&hspi_, &cmd, 1U, 10U);
-    core::reg::LcdCsPin::high();
+    core::hal::writeLcdCs(true);
 }
 
 void St7789::writeData(const uint8_t* data, uint16_t len) noexcept {
     waitIdle();
-    core::reg::LcdCsPin::low();
-    core::reg::LcdDcPin::high();
+    core::hal::writeLcdCs(false);
+    core::hal::writeLcdDc(true);
     (void)HAL_SPI_Transmit(&hspi_, const_cast<uint8_t*>(data), len, 20U);
-    core::reg::LcdCsPin::high();
+    core::hal::writeLcdCs(true);
 }
 
 void St7789::writeDataByte(uint8_t byte) noexcept {
@@ -60,9 +77,9 @@ void St7789::init() noexcept {
     dma_busy_ = false;
     initControlPinsAndPwm();
 
-    core::reg::delayMsBlocking(20U);
+    core::hal::delayMs(20U);
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::SwReset));
-    core::reg::delayMsBlocking(120U);
+    core::hal::delayMs(120U);
 
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::MadCtl));
     writeDataByte(st7789::reg::kMadCtlNormal);
@@ -93,7 +110,7 @@ void St7789::init() noexcept {
     writeDataByte(0x20U);
 
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::FrCtrl2));
-    writeDataByte(0x0FU); // 60 Hz
+    writeDataByte(0x0FU);
 
     static constexpr uint8_t kPwCtrl1[] = { 0xA4, 0xA1 };
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::PwCtrl1));
@@ -115,12 +132,15 @@ void St7789::init() noexcept {
 
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::InvOn));
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::SlpOut));
-    core::reg::delayMsBlocking(120U);
+    core::hal::delayMs(120U);
     writeCmd(static_cast<uint8_t>(st7789::reg::Cmd::DispOn));
 }
 
 void St7789::setBacklight(uint16_t permille) noexcept {
-    core::reg::setBacklightPermille(permille);
+    if (permille > cfg::board::kBacklightArr) {
+        permille = cfg::board::kBacklightArr;
+    }
+    __HAL_TIM_SET_COMPARE(&htim4_, TIM_CHANNEL_2, permille);
 }
 
 void St7789::setWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) noexcept {
@@ -145,24 +165,23 @@ void St7789::pushPixelsDma(const uint16_t* wire_rgb565, size_t pixel_count) noex
     }
     waitIdle();
     dma_busy_ = true;
-    core::reg::LcdCsPin::low();
-    core::reg::LcdDcPin::high();
+    core::hal::writeLcdCs(false);
+    core::hal::writeLcdDc(true);
     if (HAL_SPI_Transmit_DMA(&hspi_,
                              const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(wire_rgb565)),
                              static_cast<uint16_t>(pixel_count * 2U)) != HAL_OK) {
-        core::reg::LcdCsPin::high();
+        core::hal::writeLcdCs(true);
         dma_busy_ = false;
     }
 }
 
 void St7789::waitIdle() noexcept {
     while (dma_busy_) {
-        __NOP();
     }
 }
 
 void St7789::onSpiTxCompleteFromIsr() noexcept {
-    core::reg::LcdCsPin::high();
+    core::hal::writeLcdCs(true);
     dma_busy_ = false;
 }
 

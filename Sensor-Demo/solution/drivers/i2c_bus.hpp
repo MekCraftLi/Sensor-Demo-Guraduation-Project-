@@ -5,8 +5,8 @@
 
 namespace drv {
 
-// 极简 I2C1 寄存器驱动（PB6=SCL, PB7=SDA, 100 kHz, 带超时与 9 脉冲总线恢复）
-class I2c1Bus {
+// 纯 HAL GPIO 开漏 I2C 总线（PB6=SCL, PB7=SDA, ~100 kHz, 无需依赖未生成的 hal_i2c.c）
+class I2cBus {
 public:
     void init() noexcept;
     void recoverBus() noexcept;
@@ -17,9 +17,13 @@ public:
     bool readRegs(uint8_t addr7, uint8_t start_reg, uint8_t* data, size_t len) noexcept;
 
 private:
-    bool waitFlag(volatile uint32_t* reg, uint32_t mask, bool set, uint32_t timeout_ms) noexcept;
-    bool sendStartAndAddr(uint8_t addr8) noexcept;
-    void configureHardware() noexcept;
+    void    scl(bool high) noexcept;
+    void    sda(bool high) noexcept;
+    bool    readSda() const noexcept;
+    void    startCond() noexcept;
+    void    stopCond() noexcept;
+    bool    writeByte(uint8_t byte) noexcept;
+    uint8_t readByte(bool send_ack) noexcept;
 };
 
 } // namespace drv

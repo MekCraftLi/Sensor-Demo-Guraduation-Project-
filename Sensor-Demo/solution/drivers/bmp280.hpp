@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "drivers/i2c1_ll.hpp"
+#include "drivers/i2c_bus.hpp"
 #include "drivers/bmp280_regs.hpp"
 
 namespace drv {
@@ -22,7 +22,7 @@ public:
         float temp_c       = 0.0f;
     };
 
-    explicit Bmp280(I2c1Bus& bus) noexcept : bus_(bus) {}
+    explicit Bmp280(I2cBus& bus) noexcept : bus_(bus) {}
 
     bool init(const Config& cfg) noexcept;
     bool softReset() noexcept;
@@ -48,7 +48,7 @@ private:
     int32_t  compensateTempInt32(int32_t adc_T) noexcept;
     uint32_t compensatePressInt64(int32_t adc_P) const noexcept;
 
-    I2c1Bus&  bus_;
+    I2cBus&   bus_;
     Config    cfg_{};
     CalibData calib_{};
     int32_t   t_fine_ = 0;

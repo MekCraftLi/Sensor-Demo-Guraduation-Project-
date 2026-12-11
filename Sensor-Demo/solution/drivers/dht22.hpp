@@ -1,11 +1,12 @@
 #pragma once
 
 #include <stdint.h>
+#include "stm32f1xx_hal.h"
 #include "drivers/dht22_regs.hpp"
 
 namespace drv {
 
-// DHT22 无阻塞驱动：使用 PA1 (TIM2_CH2) 下降沿输入捕获 + DMA1_Channel7
+// DHT22 无阻塞驱动（纯 HAL API）：PA1 (TIM2_CH2) 下降沿输入捕获 + DMA1_Channel7
 class Dht22 {
 public:
     struct Reading {
@@ -21,12 +22,12 @@ public:
     };
 
     void      init() noexcept;
-    bool      startSample() noexcept;      // 发起一次非阻塞采集
-    PollState poll(Reading& out) noexcept; // 主循环无阻塞轮询状态与解码
+    bool      startSample() noexcept;
+    PollState poll(Reading& out) noexcept;
     bool      isOnline() const noexcept { return online_; }
 
-    // DMA1_Channel7 传输完成中断调用
-    void onDmaCompleteFromIsr() noexcept;
+    void onDmaIrq() noexcept;
+    void onCaptureComplete() noexcept;
 
 private:
     enum class State : uint8_t {
@@ -41,12 +42,14 @@ private:
     void stopCaptureDma() noexcept;
     bool decodeFrame(Reading& out) noexcept;
 
-    uint16_t       cap_buf_[dht22::reg::kEdgeCount]{};
-    volatile bool  dma_done_       = false;
-    State          state_          = State::Idle;
-    uint32_t       state_start_ms_ = 0U;
-    uint32_t       start_cycles_   = 0U;
-    bool           online_         = false;
+    TIM_HandleTypeDef htim2_{};
+    DMA_HandleTypeDef hdma_tim2_ch2_{};
+    uint16_t          cap_buf_[dht22::reg::kEdgeCount]{};
+    volatile bool     dma_done_       = false;
+    State             state_          = State::Idle;
+    uint32_t          state_start_ms_ = 0U;
+    uint16_t          start_us_       = 0U;
+    bool              online_         = false;
 };
 
 } // namespace drv

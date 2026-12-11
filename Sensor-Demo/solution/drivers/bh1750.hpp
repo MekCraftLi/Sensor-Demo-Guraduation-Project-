@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "drivers/i2c1_ll.hpp"
+#include "drivers/i2c_bus.hpp"
 #include "drivers/bh1750_regs.hpp"
 
 namespace drv {
@@ -14,7 +14,7 @@ public:
         uint8_t              mtreg = bh1750::reg::kMtregDefault;
     };
 
-    explicit Bh1750(I2c1Bus& bus) noexcept : bus_(bus) {}
+    explicit Bh1750(I2cBus& bus) noexcept : bus_(bus) {}
 
     bool init(const Config& cfg) noexcept;
     bool setMtreg(uint8_t mtreg) noexcept;
@@ -24,7 +24,7 @@ public:
 private:
     bool writeOpcode(uint8_t op) noexcept;
 
-    I2c1Bus& bus_;
+    I2cBus&  bus_;
     Config   cfg_{};
     bool     online_ = false;
 };

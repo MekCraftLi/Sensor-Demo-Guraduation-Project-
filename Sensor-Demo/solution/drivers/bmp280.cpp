@@ -1,5 +1,5 @@
 #include "drivers/bmp280.hpp"
-#include "core/reg_io.hpp"
+#include "core/hal_io.hpp"
 
 namespace drv {
 
@@ -16,7 +16,7 @@ bool Bmp280::softReset() noexcept {
     if (!bus_.writeReg(cfg_.addr7, bmp280::reg::kReset, bmp280::reg::kSoftReset)) {
         return false;
     }
-    core::reg::delayMsBlocking(5U);
+    core::hal::delayMs(5U);
     return true;
 }
 

@@ -1,10 +1,10 @@
 #include "config/board_pins.hpp"
 #include "config/sys_params.hpp"
 #include "config/default_thresholds.hpp"
-#include "core/reg_io.hpp"
+#include "core/hal_io.hpp"
 #include "core/data_store.hpp"
 #include "core/task_loop.hpp"
-#include "drivers/i2c1_ll.hpp"
+#include "drivers/i2c_bus.hpp"
 #include "drivers/bmp280.hpp"
 #include "drivers/bh1750.hpp"
 #include "drivers/dht22.hpp"
@@ -19,9 +19,9 @@ namespace {
 
 // 零堆全局静态装配（所有权唯一且编译期确定内存占用）
 core::DataStore   g_store;
-drv::I2c1Bus      g_i2c1;
-drv::Bmp280       g_bmp280(g_i2c1);
-drv::Bh1750       g_bh1750(g_i2c1);
+drv::I2cBus       g_i2c;
+drv::Bmp280       g_bmp280(g_i2c);
+drv::Bh1750       g_bh1750(g_i2c);
 drv::Dht22        g_dht22;
 drv::St7789       g_lcd(hspi3);
 drv::UartLink     g_uart(huart1);
@@ -42,11 +42,11 @@ uint16_t computeAutoBacklight(float lux) noexcept {
 } // namespace
 
 extern "C" void app_main(void) {
-    // 1. 初始化内核计时、数据仓库、外设总线与中断
-    core::reg::initDwt();
+    // 1. 初始化微秒计时器(TIM6)、数据仓库、外设总线与中断
+    core::hal::initMicrosTimer();
     g_store.init(cfg::defaults::kThresholds);
 
-    g_i2c1.init();
+    g_i2c.init();
     g_dht22.init();
     g_uart.init();
 
@@ -81,7 +81,7 @@ extern "C" void app_main(void) {
     core::PeriodicTimer telemetry_tmr(cfg::sys::kTelemetryMs);
 
     uint32_t tx_pulse_until_ms = 0U;
-    const uint32_t boot_ms = core::reg::nowMs();
+    const uint32_t boot_ms = core::hal::nowMs();
 
     // 5. 裸机主循环：事件优先 + 采样环 + 渲染环 + 上位机遥测环 + 空闲休眠
     while (true) {
@@ -102,7 +102,7 @@ extern "C" void app_main(void) {
 
         // [C] TX 心跳灯超时熄灭
         if (g_store.data().tx_active &&
-            static_cast<int32_t>(core::reg::nowMs() - tx_pulse_until_ms) >= 0) {
+            static_cast<int32_t>(core::hal::nowMs() - tx_pulse_until_ms) >= 0) {
             g_store.setTxActive(false);
         }
 
@@ -128,11 +128,11 @@ extern "C" void app_main(void) {
             }
 
             // PC13 板载 LED 低电平点亮：报警时亮，正常时灭
-            core::reg::LedPin::write(g_store.data().alarm_bits == 0U);
+            core::hal::writeLed(g_store.data().alarm_bits == 0U);
         }
 
         // [E] DHT22 采样环 (上电满 2s 后每 2000 ms 启动一次硬件捕获)
-        if ((core::reg::nowMs() - boot_ms) >= drv::dht22::reg::kPowerOnStableMs &&
+        if ((core::hal::nowMs() - boot_ms) >= drv::dht22::reg::kPowerOnStableMs &&
             dht_sensor_tmr.due()) {
             (void)g_dht22.startSample();
         }
@@ -149,11 +149,11 @@ extern "C" void app_main(void) {
         if (telemetry_tmr.due()) {
             if (g_uart.sendTelemetry(g_store.data())) {
                 g_store.setTxActive(true);
-                tx_pulse_until_ms = core::reg::nowMs() + cfg::sys::kTxPulseMs;
+                tx_pulse_until_ms = core::hal::nowMs() + cfg::sys::kTxPulseMs;
             }
         }
 
-        // [H] 无阻塞空闲休眠（SysTick 1ms / DMA / UART IDLE 中断会瞬间唤醒）
-        __WFI();
+        // [H] HAL 标准空闲睡眠（SysTick 1ms / DMA / UART IDLE 中断会瞬间唤醒）
+        HAL_PWR_EnterSLEEPMode(PWR_MAINREGULATOR_ON, PWR_SLEEPENTRY_WFI);
     }
 }

@@ -47,27 +47,28 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    app/app_main.cpp
-    core/data_store.cpp
-    drivers/i2c1_ll.cpp
-    drivers/bmp280.cpp
-    drivers/bh1750.cpp
-    drivers/dht22.cpp
-    drivers/st7789.cpp
-    drivers/uart_link.cpp
-    gfx/slot_renderer.cpp
-    ui/ui_presenter.cpp
+    solution/app/app_main.cpp
+    solution/core/hal_io.cpp
+    solution/core/data_store.cpp
+    solution/drivers/i2c_bus.cpp
+    solution/drivers/bmp280.cpp
+    solution/drivers/bh1750.cpp
+    solution/drivers/dht22.cpp
+    solution/drivers/st7789.cpp
+    solution/drivers/uart_link.cpp
+    solution/gfx/slot_renderer.cpp
+    solution/ui/ui_presenter.cpp
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/app
-    ${CMAKE_CURRENT_SOURCE_DIR}/config
-    ${CMAKE_CURRENT_SOURCE_DIR}/core
-    ${CMAKE_CURRENT_SOURCE_DIR}/drivers
-    ${CMAKE_CURRENT_SOURCE_DIR}/gfx
-    ${CMAKE_CURRENT_SOURCE_DIR}/ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution/app
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution/config
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution/drivers
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution/gfx
+    ${CMAKE_CURRENT_SOURCE_DIR}/solution/ui
 )
 
 # Add project symbols (macros)
