@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>240×240 亮色主题 · 50套反AI模板化GUI方案全集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@600;700&family=Chakra+Petch:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@600;700&family=Outfit:wght@600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --scale: 1;
+    --bg: #ECEAE4;
+    --ink: #141413;
+    --muted: #5D5C56;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Space Grotesk", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 20px 18px 60px;
+  }
+  .wrap { max-width: 1440px; margin: 0 auto; }
+
+  /* 顶部总控 */
+  .hero {
+    border-top: 3px solid #141413;
+    border-bottom: 1.5px solid #141413;
+    padding: 14px 0;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .hero h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .hero p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 6px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; }
+  .hero-tags span { border: 1px solid #141413; padding: 2px 7px; background: #F7F6F1; }
+
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #F6F5F0;
+    border: 1.5px solid #141413;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sliders { display: flex; flex-wrap: wrap; gap: 14px; flex: 1; min-width: 260px; }
+  .sl { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 120px; }
+  .sl label { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 700; }
+  .sl input { width: 100%; accent-color: #FF4D00; cursor: pointer; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    border: 1.5px solid #141413;
+    background: #FFF;
+    color: #141413;
+    padding: 5px 10px;
+    font-family: "IBM Plex Mono", "PingFang SC", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover, .btn.active { background: #141413; color: #FFF; }
+  .btn.red { border-color: #D92323; color: #D92323; }
+  .btn.red:hover, .btn.red.active { background: #D92323; color: #FFF; }
+
+  .cat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    border-top: 1px solid #D5D2C8;
+    padding-top: 9px;
+  }
+  .cat-btn {
+    border: 1px solid #9A988E;
+    background: transparent;
+    color: #3E3D38;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cat-btn:hover { border-color: #141413; color: #141413; }
+  .cat-btn.active { background: #141413; border-color: #141413; color: #F7F6F1; }
+
+  /* 画廊网格 */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(276px, 1fr));
+    gap: 24px 20px;
+  }
+  body.z2 .grid {
+    grid-template-columns: repeat(auto-fill, minmax(516px, 1fr));
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .item.hidden { display: none; }
+
+  .bezel {
+    background: #1C1C1B;
+    padding: 10px;
+    border-radius: 9px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+  }
+  .vp {
+    width: calc(240px * var(--scale));
+    height: calc(240px * var(--scale));
+    overflow: hidden;
+    background: #FFF;
+  }
+  .lcd {
+    width: 240px;
+    height: 240px;
+    transform: scale(var(--scale));
+    transform-origin: top left;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .caption {
+    width: calc(240px * var(--scale) + 20px);
+    max-width: 100%;
+    border-top: 1.5px solid #141413;
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .cap-info { flex: 1; min-width: 0; }
+  .cap-top { font-family: "IBM Plex Mono", monospace; font-size: 9.5px; color: #D9480F; font-weight: 700; }
+  .cap-name { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+  .cap-desc { font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .hide-btn {
+    border: 1px solid #9A988E;
+    background: #F6F5F0;
+    color: #5D5C56;
+    font-family: "IBM Plex Mono", "PingFang SC", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hide-btn:hover { background: #D92323; border-color: #D92323; color: #FFF; }
+  .hide-btn.restore { background: #141413; border-color: #141413; color: #F7F6F1; }
+  .hide-btn.restore:hover { background: #15803D; border-color: #15803D; color: #FFF; }
+
+  /* 通用微工具类（供 240x240 内部各引擎使用） */
+  .f-osw { font-family: "Oswald", "Arial Narrow", sans-serif; }
+  .f-bar { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .f-arc { font-family: "Archivo Black", "Arial Black", sans-serif; }
+  .f-fra { font-family: "Fraunces", Georgia, serif; }
+  .f-chk { font-family: "Chakra Petch", sans-serif; }
+  .f-out { font-family: "Outfit", sans-serif; }
+  .f-sg  { font-family: "Space Grotesk", sans-serif; }
+  .f-ibm { font-family: "IBM Plex Mono", monospace; }
+  .f-jb  { font-family: "JetBrains Mono", monospace; }
+  .f-sm  { font-family: "Space Mono", monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>240×240 亮色主题 · 50 套反 AI 模板化 GUI 方案全集</h1>
+      <p>融合 Impeccable / UI-UX Pro Max / Taste Skill / Anthropic Frontend-Design / Anti-Slop 原则 · 10 大设计流派 × 5 变体 · 纯英文极小字库 · 无交互</p>
+    </div>
+    <div class="hero-tags">
+      <span>50 UNIQUE SCHEMES</span>
+      <span>10 LAYOUT ENGINES</span>
+      <span>LIGHT-FIRST</span>
+      <span>240×240 NATIVE</span>
+    </div>
+  </header>
+
+  <div class="sticky-bar">
+    <div class="ctrl-row">
+      <div class="sliders">
+        <div class="sl"><label><span>TEMP (&gt;35° ALARM)</span><span id="vT">24.6°C</span></label><input type="range" id="rT" min="0" max="45" step="0.1" value="24.6"></div>
+        <div class="sl"><label><span>HUMI (&gt;80% ALARM)</span><span id="vH">55.4%</span></label><input type="range" id="rH" min="15" max="95" step="0.1" value="55.4"></div>
+        <div class="sl"><label><span>LUX (&gt;2000 ALARM)</span><span id="vL">428 lx</span></label><input type="range" id="rL" min="0" max="3200" step="1" value="428"></div>
+        <div class="sl"><label><span>PRES (hPa)</span><span id="vP">1012.4</span></label><input type="range" id="rP" min="970" max="1038" step="0.1" value="1012.4"></div>
+      </div>
+      <div class="actions">
+        <button class="btn active" id="b1x">1× 原生</button>
+        <button class="btn" id="b2x">2× 放大</button>
+        <button class="btn red" id="bAlarm">🚨 报警态</button>
+        <button class="btn" id="bReset">↺ 正常态</button>
+        <button class="btn" id="bUnhideAll">👁 恢复全部隐藏</button>
+      </div>
+    </div>
+    <div class="cat-bar" id="catBar"></div>
+  </div>
+
+  <div class="grid" id="gallery"></div>
+</div>
+
+<script>
+const CATS = [
+  { id: 'all', name: '剩余全部 (50)' },
+  { id: 'hidden', name: '已屏蔽 (0)' },
+  { id: 'g1', name: '01 博朗工业' },
+  { id: 'g2', name: '02 瑞士排版' },
+  { id: 'g3', name: '03 电子纸表盘' },
+  { id: 'g4', name: '04 蒙德里安色块' },
+  { id: 'g5', name: '05 航空实验室' },
+  { id: 'g6', name: '06 日系票据' },
+  { id: 'g7', name: '07 杂志建筑' },
+  { id: 'g8', name: '08 图形数据' },
+  { id: 'g9', name: '09 异形先锋' },
+  { id: 'g10', name: '10 复古自然' },
+];
+
+// 50套完全独立配色/字体/结构/形状配置的方案清单
+const SCHEMES = [
+  // ===== 01 博朗 / TE 工业仪器 (#01 - #05) =====
+  { id:1,  cat:'g1', engine:'braun', name:'Braun Signal Orange', skill:'Taste+Impeccable', desc:'暖工程灰+炭黑+安全橙点阵标尺',
+    bg:'#ECEAE2', panel:'#E2DFD5', ink:'#141413', muted:'#5F5E58', acc:'#FF4D00', fNum:'f-osw', fUi:'f-ibm', dotted:false, hole:false },
+  { id:2,  cat:'g1', engine:'braun', name:'TE Field Yellow', skill:'Taste Skill', desc:'冷铝灰底+工业黄状态带+硬朗刻度',
+    bg:'#E7E9ED', panel:'#DCE0E6', ink:'#111318', muted:'#59606E', acc:'#D97706', fNum:'f-chk', fUi:'f-jb', dotted:false, hole:false },
+  { id:3,  cat:'g1', engine:'braun', name:'Leica Silver Red', skill:'Impeccable', desc:'徕卡银灰+经典朱红点+极细黑线',
+    bg:'#F2F2F0', panel:'#E7E7E4', ink:'#121212', muted:'#666662', acc:'#E11D2E', fNum:'f-bar', fUi:'f-ibm', dotted:false, hole:false },
+  { id:4,  cat:'g1', engine:'braun', name:'Nothing Dot-Light', skill:'Anti-Slop', desc:'雾白底+虚线点阵分隔+猩红脉冲块',
+    bg:'#F5F5F3', panel:'#EBEBE8', ink:'#111111', muted:'#737370', acc:'#E11D48', fNum:'f-sm', fUi:'f-sm', dotted:true, hole:false },
+  { id:5,  cat:'g1', engine:'braun', name:'Rams T3 Perforated', skill:'Taste Skill', desc:'象牙白+穿孔扬声器点纹顶栏+森林绿',
+    bg:'#F4F1E8', panel:'#E9E4D8', ink:'#1C1B18', muted:'#6A675D', acc:'#15803D', fNum:'f-osw', fUi:'f-ibm', dotted:false, hole:true },
+
+  // ===== 02 瑞士国际主义排版 (#06 - #10) =====
+  { id:6,  cat:'g2', engine:'swiss', name:'Zurich Poster', skill:'Anthropic FD', desc:'零卡片！骨白底+3px黑栏+瑞士红章',
+    bg:'#F8F7F2', ink:'#0D0D0D', muted:'#6B6961', acc:'#D92323', fNum:'f-sg', fUi:'f-ibm', variant:'classic' },
+  { id:7,  cat:'g2', engine:'swiss', name:'Basel Klein Blue', skill:'Anthropic FD', desc:'纯白底+国际克莱因蓝竖条+紧致字阶',
+    bg:'#FFFFFF', ink:'#0F172A', muted:'#64748B', acc:'#0044CC', fNum:'f-bar', fUi:'f-ibm', variant:'bluebar' },
+  { id:8,  cat:'g2', engine:'swiss', name:'Neue Haas Italic', skill:'Impeccable', desc:'暖纸白+超大斜体衬线主角+阶梯排版',
+    bg:'#F7F4EC', ink:'#141413', muted:'#706C61', acc:'#C2410C', fNum:'f-fra', fUi:'f-sm', variant:'italic' },
+  { id:9,  cat:'g2', engine:'swiss', name:'Helvetia Top-Invert', skill:'Anti-Slop', desc:'顶部30%纯黑反白温度头+下部纯白精密分栏',
+    bg:'#FFFFFF', ink:'#111111', muted:'#666666', acc:'#DC2626', fNum:'f-sg', fUi:'f-jb', variant:'invert' },
+  { id:10, cat:'g2', engine:'swiss', name:'Print Meteo Almanac', skill:'Taste Skill', desc:'报刊米白+双线报头+气象年鉴排印风',
+    bg:'#F4EFE4', ink:'#1A1815', muted:'#6B6559', acc:'#991B1B', fNum:'f-osw', fUi:'f-ibm', variant:'almanac' },
+
+  // ===== 03 电子纸 / 精密表盘 (#11 - #15) =====
+  { id:11, cat:'g3', engine:'dial', name:'E-Ink Serif Arch', skill:'Impeccable', desc:'电子纸暖白+180°精细刻度半圆+衬线数字',
+    bg:'#F3F2EC', ink:'#121212', muted:'#64625A', acc:'#1A6B4A', warn:'#C81E1E', fNum:'f-fra', style:'arch' },
+  { id:12, cat:'g3', engine:'dial', name:'Seiko 270 Chrono', skill:'Taste Skill', desc:'珍珠白+270°仪表盘+深海蓝指针+三小窗',
+    bg:'#F8F9FA', ink:'#0F172A', muted:'#64748B', acc:'#1D4ED8', warn:'#DC2626', fNum:'f-bar', style:'chrono' },
+  { id:13, cat:'g3', engine:'dial', name:'Kindle Twin-Rings', skill:'Impeccable', desc:'哑光纸灰+温湿双圆环并列+虚线底栏',
+    bg:'#EAE9E2', ink:'#141413', muted:'#5E5D55', acc:'#141413', warn:'#B91C1C', fNum:'f-sg', style:'twin' },
+  { id:14, cat:'g3', engine:'dial', name:'Muji Hairline Ring', skill:'Anti-Slop', desc:'无印纯白+超细1px圆环+大留白极简',
+    bg:'#FAFAFA', ink:'#1F2937', muted:'#9CA3AF', acc:'#059669', warn:'#DC2626', fNum:'f-out', style:'muji' },
+  { id:15, cat:'g3', engine:'dial', name:'Sharp 1-Bit Memory', skill:'UI/UX Pro Max', desc:'反光银绿LCD+纯1-bit硬核无灰阶表盘',
+    bg:'#DCE1D7', ink:'#101410', muted:'#495248', acc:'#101410', warn:'#101410', fNum:'f-chk', style:'sharp' },
+
+  // ===== 04 蒙德里安 / 粗野色块 (#16 - #20) =====
+  { id:16, cat:'g4', engine:'brutal', name:'Mondrian Liquid', skill:'Taste Skill', desc:'奶白/芥末黄/薄荷青+湿度真实上升液位',
+    c1:'#FAF8F3', c2:'#EFECE4', liq:'#9ED6F7', c3:'#F5CE42', c4:'#BCE6D5', ink:'#121212', fNum:'f-arc' },
+  { id:17, cat:'g4', engine:'brutal', name:'Bauhaus Primary', skill:'Anthropic FD', desc:'纯白+包豪斯红/黄/蓝三原色不对称拼图',
+    c1:'#FFFFFF', c2:'#F3F4F6', liq:'#3B82F6', c3:'#FACC15', c4:'#EF4444', ink:'#111111', fNum:'f-sg', dark4:true },
+  { id:18, cat:'g4', engine:'brutal', name:'Playdate Sunshine', skill:'Taste Skill', desc:'奶油白+明黄主调+粗黑2px极简硬件感',
+    c1:'#FFFBEB', c2:'#FEF3C7', liq:'#FBBF24', c3:'#FDE047', c4:'#FFFFFF', ink:'#18181B', fNum:'f-chk' },
+  { id:19, cat:'g4', engine:'brutal', name:'Risograph Coral', skill:'Anthropic FD', desc:'孔版印刷米白+珊瑚红+薄荷绿+天蓝撞色',
+    c1:'#FBF7F0', c2:'#F3EDE2', liq:'#60A5FA', c3:'#FB7185', c4:'#6EE7B7', ink:'#1E1B4B', fNum:'f-out' },
+  { id:20, cat:'g4', engine:'brutal', name:'Pastel Brutalism', skill:'UI/UX Pro Max', desc:'冰白+薰衣草/柠檬黄/薄荷粉彩粗黑描边',
+    c1:'#FFFFFF', c2:'#F5F3FF', liq:'#C4B5FD', c3:'#FEF08A', c4:'#BBF7D0', ink:'#0F172A', fNum:'f-bar' },
+
+  // ===== 05 航空 / 实验室精密仪 (#21 - #25) =====
+  { id:21, cat:'g5', engine:'lab', name:'Lab Graph Paper', skill:'UI/UX Pro Max', desc:'浅蓝方格坐标纸底+工程深蓝读数框',
+    bg:'#F7FAFC', grid:'#DCE8F5', ink:'#0F2942', muted:'#5A7896', acc:'#0284C7', mode:'graph' },
+  { id:22, cat:'g5', engine:'lab', name:'Avionics Tape', skill:'UI/UX Pro Max', desc:'白昼航电灰+左侧垂直温度游标尺+NOMINAL',
+    bg:'#EDF1F5', grid:'none', ink:'#0F172A', muted:'#475569', acc:'#059669', mode:'tape' },
+  { id:23, cat:'g5', engine:'lab', name:'Medical Vital Rows', skill:'Impeccable', desc:'医疗洁白+4条左色标横排监护仪（一眼读全）',
+    bg:'#FFFFFF', grid:'none', ink:'#0F172A', muted:'#64748B', acc:'#0284C7', mode:'vital' },
+  { id:24, cat:'g5', engine:'lab', name:'Fluke Bench Meter', skill:'Taste Skill', desc:'福禄克工程浅黄灰外壳+复古LCD绿灰主窗',
+    bg:'#EFECE2', grid:'none', ink:'#1C1917', muted:'#57534E', acc:'#D97706', mode:'fluke' },
+  { id:25, cat:'g5', engine:'lab', name:'Cleanroom Crosshair', skill:'Anti-Slop', desc:'洁净室冷白+四角十字准星+ISO规格表格',
+    bg:'#F3F6F9', grid:'none', ink:'#111827', muted:'#6B7280', acc:'#2563EB', mode:'clean' },
+
+  // ===== 06 日系票据 / 导向牌 (#26 - #30) =====
+  { id:26, cat:'g6', engine:'ticket', name:'Thermal Receipt', skill:'Taste Skill', desc:'热敏纸米白+虚线撕裂+等宽账单对齐+条码',
+    bg:'#FAF8F2', ink:'#1A1A1A', muted:'#6E6C65', acc:'#1A1A1A', kind:'receipt' },
+  { id:27, cat:'g6', engine:'ticket', name:'Boarding Pass', skill:'Taste Skill', desc:'登机牌布局+国际蓝顶栏+两侧半圆打孔缺口',
+    bg:'#F7F7F4', ink:'#0F172A', muted:'#64748B', acc:'#1D4ED8', kind:'boarding' },
+  { id:28, cat:'g6', engine:'ticket', name:'Tokyo Metro Sign', skill:'Impeccable', desc:'东京地铁站牌白+彩色圆环代号(T/H/L/P)',
+    bg:'#FFFFFF', ink:'#111827', muted:'#6B7280', acc:'#009944', kind:'metro' },
+  { id:29, cat:'g6', engine:'ticket', name:'Air-Mail Stamp', skill:'Anthropic FD', desc:'复古邮票米白+红蓝航空斜纹边+朱红邮戳',
+    bg:'#F8F3E6', ink:'#1F1D1A', muted:'#736B5E', acc:'#C81E1E', kind:'stamp' },
+  { id:30, cat:'g6', engine:'ticket', name:'Split-Flap Clock', skill:'Taste Skill', desc:'机械翻页钟白卡+水平物理中缝+高对比数字',
+    bg:'#E5E7EB', ink:'#111827', muted:'#6B7280', acc:'#EA580C', kind:'flap' },
+
+  // ===== 07 杂志社论 / 建筑美学 (#31 - #35) =====
+  { id:31, cat:'g7', engine:'editorial', name:'Kinfolk Linen', skill:'Impeccable', desc:'暖亚麻底+焦糖褐细线+优雅衬线大字',
+    bg:'#F6F0E8', ink:'#2C241E', muted:'#8A7968', acc:'#9A5B32', fNum:'f-fra', mode:'kinfolk' },
+  { id:32, cat:'g7', engine:'editorial', name:'Monocle Highlight', skill:'Anthropic FD', desc:'象牙刊物底+墨黑粗字+明黄荧光下划线',
+    bg:'#FAF7F0', ink:'#141413', muted:'#6B6960', acc:'#FACC15', fNum:'f-sg', mode:'monocle' },
+  { id:33, cat:'g7', engine:'editorial', name:'White Blueprint', skill:'Taste Skill', desc:'白底建筑蓝图+工程蓝线+尺寸标注风',
+    bg:'#F3F8FE', ink:'#1E3A8A', muted:'#6082B6', acc:'#1D4ED8', fNum:'f-ibm', mode:'blueprint' },
+  { id:34, cat:'g7', engine:'editorial', name:'Museum Placard', skill:'Anti-Slop', desc:'美术馆展签纯白+极致留白+左下锚定大数',
+    bg:'#FFFFFF', ink:'#111111', muted:'#787878', acc:'#111111', fNum:'f-out', mode:'museum' },
+  { id:35, cat:'g7', engine:'editorial', name:'Botanical Herbarium', skill:'Anthropic FD', desc:'植物标本米白+深森林绿双框+衬线斜体',
+    bg:'#F3F6EE', ink:'#163A2C', muted:'#5A7568', acc:'#1B5E3C', fNum:'f-fra', mode:'botanic' },
+
+  // ===== 08 图形数据优先 (#36 - #40) =====
+  { id:36, cat:'g8', engine:'dataviz', name:'Quad Vertical Bars', skill:'UI/UX Pro Max', desc:'纯白底+4根粗柱状实时比例柱（直观对比）',
+    bg:'#FFFFFF', ink:'#111827', muted:'#6B7280', c:['#0284C7','#6366F1','#D97706','#059669'], kind:'vbars' },
+  { id:37, cat:'g8', engine:'dataviz', name:'Equalizer Tracks', skill:'Impeccable', desc:'浅灰白+4行全宽横向粗槽+右侧内嵌大数',
+    bg:'#F4F5F7', ink:'#111827', muted:'#6B7280', c:['#0EA5E9','#8B5CF6','#F59E0B','#10B981'], kind:'hbars' },
+  { id:38, cat:'g8', engine:'dataviz', name:'Dual Ring Horizon', skill:'UI/UX Pro Max', desc:'纯白底+左大温度环/右小湿度环+底栏光压',
+    bg:'#FFFFFF', ink:'#0F172A', muted:'#64748B', c:['#EA580C','#2563EB','#CA8A04','#0D9488'], kind:'rings' },
+  { id:39, cat:'g8', engine:'dataviz', name:'Tufte Sparkline', skill:'Anthropic FD', desc:'纸白底+中央占45%粗黑温度折线+极简四数',
+    bg:'#FAF9F5', ink:'#141413', muted:'#6B6960', c:['#141413','#2563EB','#D97706','#059669'], kind:'spark' },
+  { id:40, cat:'g8', engine:'dataviz', name:'Mercury Column', skill:'Taste Skill', desc:'左侧贯穿整屏物理温度计柱+右侧三叠参数',
+    bg:'#F7F8FA', ink:'#111827', muted:'#64748B', c:['#E11D48','#2563EB','#D97706','#059669'], kind:'thermo' },
+
+  // ===== 09 几何先锋 / 异形分割 (#41 - #45) =====
+  { id:41, cat:'g9', engine:'geo', name:'Diagonal Slash', skill:'Anti-Slop', desc:'斜向对角线分割！打破水平垂直常规结构',
+    bg:'#FAF8F2', bg2:'#E6E4DC', ink:'#141413', acc:'#FF4D00', kind:'diag' },
+  { id:42, cat:'g9', engine:'geo', name:'Octagon Chamfer', skill:'Taste Skill', desc:'45°硬核八边形切角机械框+装甲灰白',
+    bg:'#EAEDF0', bg2:'#FFFFFF', ink:'#111827', acc:'#2563EB', kind:'chamfer' },
+  { id:43, cat:'g9', engine:'geo', name:'Soft Pill Stack', skill:'Impeccable', desc:'全胶囊形态非对称堆叠+柔和现代穿戴风',
+    bg:'#F3F4F6', bg2:'#FFFFFF', ink:'#111827', acc:'#0D9488', kind:'pills' },
+  { id:44, cat:'g9', engine:'geo', name:'Concentric Radar', skill:'Anthropic FD', desc:'同心圆气象雷达中心巨温+四角锚定副参',
+    bg:'#F8FAFC', bg2:'#E2E8F0', ink:'#0F172A', acc:'#0284C7', kind:'radar' },
+  { id:45, cat:'g9', engine:'geo', name:'Asymmetric 70/30', skill:'Anthropic FD', desc:'极端70/30分割：左暖白巨温+右深炭竖条',
+    bg:'#FAF9F5', bg2:'#141413', ink:'#141413', acc:'#FF5722', kind:'split70' },
+
+  // ===== 10 轻复古 / 自然材质 (#46 - #50) =====
+  { id:46, cat:'g10', engine:'retro', name:'GameBoy Pocket', skill:'Taste Skill', desc:'经典掌机抹茶灰绿底+深墨绿像素框',
+    bg:'#CAD4B8', panel:'#B7C4A1', ink:'#1A2916', muted:'#43573B', acc:'#1A2916', kind:'gb' },
+  { id:47, cat:'g10', engine:'retro', name:'Casio Silver LCD', skill:'Taste Skill', desc:'卡西欧银灰液晶底+硬朗段码风+小红报警框',
+    bg:'#D8DFDC', panel:'#C7D0CC', ink:'#171E1B', muted:'#4F5E58', acc:'#DC2626', kind:'casio' },
+  { id:48, cat:'g10', engine:'retro', name:'Terracotta Clay', skill:'Impeccable', desc:'陶土浅米+温暖陶红主色+柔和大地呼吸感',
+    bg:'#F5EDE4', panel:'#EADCCF', ink:'#3B2314', muted:'#8C654E', acc:'#C2410C', kind:'clay' },
+  { id:49, cat:'g10', engine:'retro', name:'Nordic Glacier', skill:'Impeccable', desc:'北欧冰白+峡湾深蓝+清爽极简冰川线条',
+    bg:'#EFF6FA', panel:'#DFEEF6', ink:'#0C2D48', muted:'#517693', acc:'#0284C7', kind:'nordic' },
+  { id:50, cat:'g10', engine:'retro', name:'Origami Fold Corner', skill:'Anti-Slop', desc:'折纸纯白+右上角真实折耳状态色角+极净排版',
+    bg:'#FFFFFF', panel:'#F3F4F6', ink:'#111827', muted:'#6B7280', acc:'#10B981', kind:'origami' },
+];
+
+const STORAGE_KEY = 'gui_240x240_hidden_schemes_v1';
+let savedHidden = [];
+try { savedHidden = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) {}
+
+const state = {
+  temp: 24.6, humi: 55.4, lux: 428, pres: 1012.4,
+  cat: 'all', hidden: new Set(savedHidden)
+};
+function saveHidden() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.hidden])); } catch (e) {}
+}
+const TH = { temp: 35.0, humi: 80.0, lux: 2000 };
+
+function calcDew(t, rh) {
+  const a = 17.625, b = 243.04;
+  const g = Math.log(Math.max(rh, 1)/100) + (a*t)/(b+t);
+  return Math.round((b*g)/(a-g));
+}
+function calcAlt(p) {
+  const m = Math.round(44330 * (1 - Math.pow(p/1013.25, 1/5.255)));
+  return (m >= 0 ? '+' : '') + m + 'm';
+}
+function getCtx() {
+  const { temp, humi, lux, pres } = state;
+  const aT = temp > TH.temp, aH = humi > TH.humi, aL = lux > TH.lux;
+  const alarm = aT || aH || aL;
+  const dew = calcDew(temp, humi);
+  const alt = calcAlt(pres);
+  const luxTag = aL ? 'HIGH' : (lux < 50 ? 'DARK' : (lux < 300 ? 'DIM' : (lux < 1000 ? 'INDOOR' : 'BRIGHT')));
+  const status = alarm ? 'ALARM!' : (temp > 30 ? 'WARM' : (temp < 15 ? 'COOL' : (humi > 70 ? 'HUMID' : (humi < 30 ? 'DRY' : 'COMFORT'))));
+  return {
+    t: temp.toFixed(1), h: Math.round(humi), h1: humi.toFixed(1), l: Math.round(lux), p: Math.round(pres), p1: pres.toFixed(1),
+    temp, humi, lux, pres, aT, aH, aL, alarm, dew, alt, luxTag, status
+  };
+}
+
+// ===== 10 大独立结构渲染引擎 =====
+function renderEngine(s, c) {
+  const red = '#D92323';
+  const aCol = c.alarm ? red : s.acc;
+
+  // 1. BRAUN / TE 工业仪器
+  if (s.engine === 'braun') {
+    const bdr = s.dotted ? `1.5px dashed ${s.ink}` : `1.5px solid ${s.ink}`;
+    const steps = Math.max(1, Math.min(10, Math.round((c.temp/45)*10)));
+    let stepBars = '';
+    for (let i=10; i>=1; i--) {
+      const col = i<=steps ? ((i>=8 || c.aT) ? aCol : s.ink) : 'rgba(0,0,0,0.14)';
+      stepBars += `<div style="height:6px;width:100%;background:${col}"></div>`;
+    }
+    const holeBg = s.hole ? `background-image:radial-gradient(${s.muted} 1px, transparent 1px);background-size:6px 6px;` : '';
+    return `
+    <div class="${s.fUi}" style="width:240px;height:240px;background:${s.bg};color:${s.ink};border:2px solid ${s.ink};display:flex;flex-direction:column;">
+      <div style="height:24px;border-bottom:${bdr};padding:0 7px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:700;${holeBg}">
+        <span style="background:${s.bg};padding:0 3px;">ENV·${String(s.id).padStart(2,'0')}</span>
+        <span style="background:${c.alarm ? red : s.ink};color:#FFF;padding:1px 5px;letter-spacing:.08em;">${c.status}</span>
+      </div>
+      <div style="height:118px;border-bottom:${bdr};display:flex;">
+        <div style="flex:1;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:8.5px;font-weight:700;color:${s.muted};letter-spacing:.08em;">TEMP / °C</span>
+          <div class="${s.fNum}" style="font-size:54px;font-weight:700;line-height:.88;display:flex;align-items:flex-start;color:${c.aT?red:s.ink};">
+            ${c.t}<span style="font-size:22px;color:${aCol};margin-left:2px;">°</span>
+          </div>
+        </div>
+        <div style="width:44px;border-left:1px solid ${s.ink};background:${s.panel};padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+          <span style="font-size:7px;font-weight:700;color:${aCol}">35°</span>
+          <div style="display:flex;flex-direction:column;gap:2.5px;width:100%;">${stepBars}</div>
+          <span style="font-size:7px;font-weight:700;color:${s.muted}">0°</span>
+        </div>
+      </div>
+      <div style="height:70px;border-bottom:${bdr};display:grid;grid-template-columns:1fr 1fr 1.15fr;">
+        <div style="padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;background:${c.aH?red:'transparent'};color:${c.aH?'#FFF':s.ink};">
+          <span style="font-size:8px;font-weight:700;opacity:.68;">HUMI</span>
+          <span class="${s.fNum}" style="font-size:24px;font-weight:700;line-height:.95;">${c.h}</span>
+          <span style="font-size:8px;opacity:.7;">%RH</span>
+        </div>
+        <div style="padding:5px 6px;border-left:1px solid ${s.ink};display:flex;flex-direction:column;justify-content:space-between;background:${c.aL?red:'transparent'};color:${c.aL?'#FFF':s.ink};">
+          <span style="font-size:8px;font-weight:700;opacity:.68;">LUX</span>
+          <span class="${s.fNum}" style="font-size:24px;font-weight:700;line-height:.95;">${c.l}</span>
+          <span style="font-size:8px;opacity:.7;">${c.luxTag}</span>
+        </div>
+        <div style="padding:5px 6px;border-left:1px solid ${s.ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:8px;font-weight:700;color:${s.muted};">PRES</span>
+          <span class="${s.fNum}" style="font-size:24px;font-weight:700;line-height:.95;">${c.p}</span>
+          <span style="font-size:8px;color:${s.muted};">hPa</span>
+        </div>
+      </div>
+      <div style="height:24px;padding:0 7px;background:${s.panel};display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:600;color:${s.muted};">
+        <span>DEW ${c.dew}° · ${c.alt}</span>
+        <span style="color:${aCol};font-weight:700;">■ TX</span>
+      </div>
+    </div>`;
+  }
+
+  // 2. SWISS 瑞士国际主义排版
+  if (s.engine === 'swiss') {
+    if (s.variant === 'invert') {
+      return `
+      <div class="${s.fUi}" style="width:240px;height:240px;background:${s.bg};color:${s.ink};display:flex;flex-direction:column;">
+        <div style="height:82px;background:${c.aT?red:s.ink};color:#FFF;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div style="font-size:8.5px;letter-spacing:.14em;opacity:.7;margin-bottom:2px;">TEMPERATURE °C</div>
+            <div class="${s.fNum}" style="font-size:48px;font-weight:700;line-height:.85;letter-spacing:-.04em;">${c.t}°</div>
+          </div>
+          <div style="text-align:right;font-size:9px;font-weight:700;letter-spacing:.1em;">
+            <div style="color:${c.alarm?'#FDE047':'#34D399'};">● ${c.status}</div>
+            <div style="opacity:.65;margin-top:4px;">DEW ${c.dew}°</div>
+          </div>
+        </div>
+        <div style="flex:1;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid ${s.ink};padding-bottom:6px;">
+            <span style="font-size:10px;font-weight:700;color:${s.muted};">HUMIDITY</span>
+            <span class="${s.fNum}" style="font-size:32px;font-weight:700;color:${c.aH?red:s.ink};">${c.h1}<span style="font-size:12px;">%</span></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #DDD;padding-bottom:6px;">
+            <span style="font-size:10px;font-weight:700;color:${s.muted};">ILLUMINANCE</span>
+            <span class="${s.fNum}" style="font-size:26px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}<span style="font-size:11px;color:${s.muted};"> lx</span></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:10px;font-weight:700;color:${s.muted};">PRESSURE (${c.alt})</span>
+            <span class="${s.fNum}" style="font-size:24px;font-weight:700;">${c.p}<span style="font-size:10px;color:${s.muted};"> hPa</span></span>
+          </div>
+        </div>
+      </div>`;
+    }
+    const leftAccent = s.variant === 'bluebar' ? `border-left:6px solid ${aCol};padding-left:8px;` : '';
+    const italicStyle = s.variant === 'italic' ? 'font-style:italic;' : '';
+    const topRule = s.variant === 'almanac' ? `border-top:3px double ${s.ink};border-bottom:3px double ${s.ink};padding:3px 0;` : `border-bottom:2.5px solid ${s.ink};padding-bottom:3px;`;
+    return `
+    <div class="${s.fUi}" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;${leftAccent}">
+      <div style="display:flex;justify-content:space-between;align-items:center;${topRule}">
+        <span class="${s.fNum}" style="font-size:11px;font-weight:700;letter-spacing:.14em;">METEO—${String(s.id).padStart(2,'0')}</span>
+        <span style="width:8px;height:8px;border-radius:50%;background:${aCol};display:inline-block;"></span>
+      </div>
+      <div style="flex:1;display:flex;padding-top:8px;">
+        <div style="width:132px;border-right:1px solid ${s.ink};padding-right:7px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="border-bottom:1px solid rgba(0,0,0,0.16);padding-bottom:6px;">
+            <div style="font-size:8.5px;font-weight:700;color:${s.muted};letter-spacing:.1em;">TEMP °C</div>
+            <div class="${s.fNum}" style="font-size:44px;font-weight:700;line-height:.92;letter-spacing:-.04em;${italicStyle}color:${c.aT?red:s.ink};">${c.t}</div>
+          </div>
+          <div>
+            <div style="font-size:8.5px;font-weight:700;color:${s.muted};letter-spacing:.1em;">HUMIDITY %</div>
+            <div class="${s.fNum}" style="font-size:36px;font-weight:700;line-height:.94;letter-spacing:-.04em;color:${c.aH?red:s.ink};">${c.h1}</div>
+          </div>
+        </div>
+        <div style="flex:1;padding-left:8px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="border-bottom:1px solid rgba(0,0,0,0.12);padding-bottom:4px;">
+            <div style="font-size:8px;color:${s.muted};font-weight:700;">LUX</div>
+            <div class="${s.fNum}" style="font-size:19px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div>
+          </div>
+          <div style="border-bottom:1px solid rgba(0,0,0,0.12);padding-bottom:4px;">
+            <div style="font-size:8px;color:${s.muted};font-weight:700;">PRES hPa</div>
+            <div class="${s.fNum}" style="font-size:19px;font-weight:700;">${c.p}</div>
+          </div>
+          <div style="font-size:8.5px;font-weight:600;color:${s.muted};line-height:1.4;">ALT ${c.alt}<br>DEW ${c.dew}°</div>
+          <div style="height:22px;background:${c.alarm?red:s.ink};color:#FFF;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;letter-spacing:.08em;">${c.status}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // 3. E-INK / DIAL 精密表盘
+  if (s.engine === 'dial') {
+    const pctT = Math.max(0.02, Math.min(1, c.temp/45));
+    const pctH = Math.max(0.02, Math.min(1, c.humi/100));
+    if (s.style === 'twin') {
+      const r=42, C=2*Math.PI*r;
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;border-bottom:1px solid ${s.ink};padding-bottom:4px;">
+          <span style="color:${c.alarm?s.warn:s.ink}">● ${c.status}</span><span>DEW ${c.dew}°</span>
+        </div>
+        <div style="display:flex;justify-content:space-around;align-items:center;padding:4px 0;">
+          <div style="position:relative;width:100px;height:100px;display:flex;align-items:center;justify-content:center;">
+            <svg width="100" height="100" viewBox="0 0 100 100" style="position:absolute;">
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="6"/>
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="${c.aT?s.warn:s.ink}" stroke-width="6" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pctT)).toFixed(1)}" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div style="text-align:center;">
+              <div class="${s.fNum}" style="font-size:24px;font-weight:700;line-height:1;">${c.t}°</div>
+              <div style="font-size:8px;color:${s.muted};margin-top:2px;">TEMP</div>
+            </div>
+          </div>
+          <div style="position:relative;width:100px;height:100px;display:flex;align-items:center;justify-content:center;">
+            <svg width="100" height="100" viewBox="0 0 100 100" style="position:absolute;">
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="6"/>
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="${c.aH?s.warn:s.ink}" stroke-width="6" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pctH)).toFixed(1)}" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div style="text-align:center;">
+              <div class="${s.fNum}" style="font-size:24px;font-weight:700;line-height:1;">${c.h}%</div>
+              <div style="font-size:8px;color:${s.muted};margin-top:2px;">HUMI</div>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:1px dashed ${s.muted};padding-top:8px;display:flex;justify-content:space-between;align-items:baseline;">
+          <div><div style="font-size:8px;color:${s.muted};">LUX</div><div class="${s.fNum}" style="font-size:22px;font-weight:700;color:${c.aL?s.warn:s.ink};">${c.l} <span style="font-size:9px;">lx</span></div></div>
+          <div style="text-align:right;"><div style="font-size:8px;color:${s.muted};">PRES (${c.alt})</div><div class="${s.fNum}" style="font-size:22px;font-weight:700;">${c.p} <span style="font-size:9px;">hPa</span></div></div>
+        </div>
+      </div>`;
+    }
+    const isFull = s.style === 'chrono' || s.style === 'muji';
+    const r = isFull ? 60 : 82;
+    const cx = 110, cy = isFull ? 68 : 102;
+    const strokeW = s.style === 'muji' ? 2.5 : (s.style === 'sharp' ? 8 : 6);
+    const arcPath = isFull
+      ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="${strokeW}"/>
+         <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.aT?s.warn:s.acc}" stroke-width="${strokeW}" stroke-dasharray="${(2*Math.PI*r).toFixed(1)}" stroke-dashoffset="${(2*Math.PI*r*(1-pctT)).toFixed(1)}" transform="rotate(135 ${cx} ${cy})"/>`
+      : (() => {
+          const endA = Math.PI + pctT * Math.PI;
+          const x2 = cx + r * Math.cos(endA), y2 = cy + r * Math.sin(endA);
+          let tk = '';
+          for(let i=0;i<=12;i++){
+            const a=Math.PI+(i/12)*Math.PI;
+            tk+=`<line x1="${(cx+(r-9)*Math.cos(a)).toFixed(1)}" y1="${(cy+(r-9)*Math.sin(a)).toFixed(1)}" x2="${(cx+(r-2)*Math.cos(a)).toFixed(1)}" y2="${(cy+(r-2)*Math.sin(a)).toFixed(1)}" stroke="${i>=10?s.warn:s.muted}" stroke-width="${i%3===0?1.5:1}"/>`;
+          }
+          return `<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="rgba(0,0,0,0.14)" stroke-width="${strokeW}"/>
+                  <path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${c.aT?s.warn:s.ink}" stroke-width="${strokeW}"/>${tk}`;
+        })();
+    return `
+    <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;font-size:8.5px;font-weight:700;letter-spacing:.08em;">
+        <span style="color:${c.alarm?s.warn:s.acc};">● ${c.status}</span>
+        <span style="color:${s.muted};">DEW ${c.dew}° · ${c.alt}</span>
+      </div>
+      <div style="position:relative;width:220px;height:${isFull?136:116}px;display:flex;align-items:center;justify-content:center;">
+        <svg width="220" height="${isFull?136:116}" viewBox="0 0 220 ${isFull?136:116}">${arcPath}</svg>
+        <div style="position:absolute;${isFull?'top:40px;':'bottom:4px;'}text-align:center;">
+          <div class="${s.fNum}" style="font-size:${isFull?34:40}px;font-weight:800;line-height:.95;color:${c.aT?s.warn:s.ink};">${c.t}°</div>
+          <div style="font-size:8px;color:${s.muted};margin-top:2px;">CELSIUS</div>
+        </div>
+      </div>
+      <div style="border-top:1px dashed ${s.muted};padding-top:6px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
+        <div><div style="font-size:8px;color:${s.muted};">HUMI</div><div class="${s.fNum}" style="font-size:20px;font-weight:700;color:${c.aH?s.warn:s.ink};">${c.h}%</div></div>
+        <div><div style="font-size:8px;color:${s.muted};">LUX</div><div class="${s.fNum}" style="font-size:20px;font-weight:700;color:${c.aL?s.warn:s.ink};">${c.l}</div></div>
+        <div><div style="font-size:8px;color:${s.muted};">PRES</div><div class="${s.fNum}" style="font-size:20px;font-weight:700;">${c.p}</div></div>
+      </div>
+    </div>`;
+  }
+
+  // 4. MONDRIAN / BRUTAL 蒙德里安色块
+  if (s.engine === 'brutal') {
+    const tBg = c.aT ? '#FF3B30' : s.c1, tFg = c.aT ? '#FFF' : s.ink;
+    const lBg = c.aL ? '#FF3B30' : s.c3, lFg = c.aL ? '#FFF' : s.ink;
+    const pFg = s.dark4 ? '#FFF' : s.ink;
+    return `
+    <div class="f-sm" style="width:240px;height:240px;background:${s.ink};border:2px solid ${s.ink};display:flex;flex-direction:column;gap:2px;color:${s.ink};">
+      <div style="height:130px;display:flex;gap:2px;">
+        <div style="width:146px;background:${tBg};color:${tFg};padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="background:${c.aT?'#FFF':s.ink};color:${c.aT?'#FF3B30':'#FFF'};font-size:8.5px;font-weight:700;padding:2px 5px;align-self:flex-start;">${c.status}</span>
+          <div class="${s.fNum}" style="font-size:40px;font-weight:700;line-height:.92;letter-spacing:-.04em;">${c.t}°</div>
+          <div style="font-size:8.5px;font-weight:700;opacity:.72;">TEMP · DEW ${c.dew}°</div>
+        </div>
+        <div style="flex:1;background:${s.c2};position:relative;overflow:hidden;padding:8px 7px;">
+          <div style="position:absolute;left:0;right:0;bottom:0;height:${Math.max(18,Math.min(90,c.humi))}%;background:${c.aH?'#FF6B6B':s.liq};border-top:2px solid ${s.ink};"></div>
+          <div style="position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:9px;font-weight:700;">HUMI</span>
+            <div>
+              <div class="${s.fNum}" style="font-size:27px;font-weight:700;line-height:1;">${c.h}%</div>
+              <div style="font-size:8px;font-weight:700;">${c.aH?'HIGH':'OK'}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;gap:2px;">
+        <div style="width:112px;background:${lBg};color:${lFg};padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font-size:9px;font-weight:700;display:flex;justify-content:space-between;"><span>LUX</span><span>☀</span></div>
+          <div class="${s.fNum}" style="font-size:27px;font-weight:700;line-height:.95;">${c.l}</div>
+          <div style="font-size:8px;font-weight:700;">${c.luxTag}</div>
+        </div>
+        <div style="flex:1;background:${s.c4};color:${pFg};padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font-size:9px;font-weight:700;display:flex;justify-content:space-between;"><span>PRES</span><span>TX●</span></div>
+          <div class="${s.fNum}" style="font-size:26px;font-weight:700;line-height:.95;">${c.p}</div>
+          <div style="font-size:8px;font-weight:700;">hPa · ${c.alt}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // 5. LAB / AVIONICS 实验室与航电
+  if (s.engine === 'lab') {
+    if (s.mode === 'vital') {
+      const rows = [
+        { k:'TEMP', v:c.t, u:'°C', col:c.aT?red:'#0284C7', sub:`DEW ${c.dew}°` },
+        { k:'HUMI', v:c.h1, u:'%', col:c.aH?red:'#6366F1', sub:c.aH?'ALARM':'NORM' },
+        { k:'LUX',  v:c.l, u:'lx', col:c.aL?red:'#D97706', sub:c.luxTag },
+        { k:'PRES', v:c.p1, u:'hPa', col:'#059669', sub:c.alt },
+      ];
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;background:#FFF;color:#0F172A;display:flex;flex-direction:column;">
+        <div style="height:24px;background:${c.alarm?red:'#F1F5F9'};color:${c.alarm?'#FFF':'#334155'};padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:700;border-bottom:1px solid #CBD5E1;">
+          <span>MONITOR · ${c.status}</span><span>TX ●</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;">
+          ${rows.map((r,i)=>`
+            <div style="flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 0;${i<3?'border-bottom:1px solid #E2E8F0;':''}">
+              <div style="display:flex;align-items:center;height:100%;">
+                <div style="width:6px;height:100%;background:${r.col};margin-right:9px;"></div>
+                <div><div style="font-size:10px;font-weight:700;color:${r.col};">${r.k}</div><div style="font-size:8px;color:#64748B;">${r.sub}</div></div>
+              </div>
+              <div class="f-bar" style="font-size:32px;font-weight:700;line-height:1;color:${r.col===red?red:'#0F172A'};">${r.v}<span class="f-ibm" style="font-size:10px;color:#64748B;margin-left:3px;">${r.u}</span></div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+    if (s.mode === 'tape') {
+      const yPos = Math.max(8, Math.min(182, 185 - (c.temp/45)*175));
+      return `
+      <div class="f-jb" style="width:240px;height:240px;background:${s.bg};color:${s.ink};display:flex;">
+        <div style="width:52px;background:#DDE4EC;border-right:2px solid ${s.ink};position:relative;padding:6px 4px;display:flex;flex-direction:column;justify-content:space-between;font-size:8px;font-weight:700;color:${s.muted};">
+          <span>45°</span><span>35°</span><span>25°</span><span>15°</span><span>05°</span>
+          <div style="position:absolute;left:0;right:-2px;top:${yPos.toFixed(0)}px;height:22px;background:${c.aT?red:s.ink};color:#FFF;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${c.t}</div>
+        </div>
+        <div style="flex:1;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid ${s.ink};padding-bottom:5px;">
+            <span style="font-size:9px;font-weight:700;color:${c.alarm?red:s.acc};">● ${c.alarm?'ALERT':'NOMINAL'}</span>
+            <span style="font-size:8.5px;color:${s.muted};">ALT ${c.alt}</span>
+          </div>
+          <div>
+            <div style="font-size:8.5px;color:${s.muted};">AMBIENT TEMP</div>
+            <div class="f-chk" style="font-size:40px;font-weight:700;line-height:.95;color:${c.aT?red:s.ink};">${c.t}<span style="font-size:16px;">°C</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #CBD5E1;padding-top:8px;">
+            <div><div style="font-size:8px;color:${s.muted};">HUMI</div><div class="f-chk" style="font-size:22px;font-weight:700;color:${c.aH?red:s.ink};">${c.h}%</div></div>
+            <div><div style="font-size:8px;color:${s.muted};">LUX</div><div class="f-chk" style="font-size:22px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div></div>
+            <div><div style="font-size:8px;color:${s.muted};">PRES</div><div class="f-chk" style="font-size:20px;font-weight:700;">${c.p}</div></div>
+            <div><div style="font-size:8px;color:${s.muted};">DEW</div><div class="f-chk" style="font-size:20px;font-weight:700;">${c.dew}°</div></div>
+          </div>
+        </div>
+      </div>`;
+    }
+    const bgGrid = s.mode==='graph' ? `background-image:linear-gradient(${s.grid} 1px,transparent 1px),linear-gradient(90deg,${s.grid} 1px,transparent 1px);background-size:16px 16px;` : '';
+    const winBg = s.mode==='fluke' ? '#CFD7C7' : '#FFFFFF';
+    const corner = s.mode==='clean' ? `<span style="position:absolute;top:4px;left:5px;font-size:10px;color:${s.acc};">+</span><span style="position:absolute;top:4px;right:5px;font-size:10px;color:${s.acc};">+</span><span style="position:absolute;bottom:2px;left:5px;font-size:10px;color:${s.acc};">+</span><span style="position:absolute;bottom:2px;right:5px;font-size:10px;color:${s.acc};">+</span>` : '';
+    return `
+    <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};${bgGrid}color:${s.ink};padding:12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+      ${corner}
+      <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;border-bottom:1.5px solid ${s.ink};padding-bottom:4px;">
+        <span>SPEC·${String(s.id).padStart(2,'0')}</span>
+        <span style="color:${c.alarm?red:s.acc};">${c.status}</span>
+      </div>
+      <div style="background:${winBg};border:1.5px solid ${s.ink};padding:8px 10px;display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:9px;font-weight:700;color:${s.muted};">CH1 TEMP</span>
+        <span class="f-chk" style="font-size:40px;font-weight:700;line-height:.9;color:${c.aT?red:s.ink};">${c.t}<span style="font-size:14px;">°C</span></span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="background:${winBg};border:1px solid ${s.ink};padding:6px 8px;">
+          <div style="font-size:8px;color:${s.muted};">CH2 HUMI</div>
+          <div class="f-chk" style="font-size:22px;font-weight:700;color:${c.aH?red:s.ink};">${c.h1}%</div>
+        </div>
+        <div style="background:${winBg};border:1px solid ${s.ink};padding:6px 8px;">
+          <div style="font-size:8px;color:${s.muted};">CH3 LUX</div>
+          <div class="f-chk" style="font-size:22px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;border-top:1px solid ${s.ink};padding-top:5px;">
+        <span>PRES ${c.p} hPa</span><span>DEW ${c.dew}° · ${c.alt}</span>
+      </div>
+    </div>`;
+  }
+
+  // 6. TICKET / METRO / FLAP 日系票据与导向牌
+  if (s.engine === 'ticket') {
+    if (s.kind === 'metro') {
+      const items = [
+        { code:'T1', col:'#E60012', k:'TEMP', v:`${c.t}°C`, bad:c.aT },
+        { code:'H2', col:'#0068B7', k:'HUMI', v:`${c.h1}%`, bad:c.aH },
+        { code:'L3', col:'#F39800', k:'LUX',  v:`${c.l} lx`, bad:c.aL },
+        { code:'P4', col:'#009944', k:'PRES', v:`${c.p} hPa`, bad:false },
+      ];
+      return `
+      <div class="f-sg" style="width:240px;height:240px;background:#FFF;color:#111;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid ${c.alarm?red:'#111'};padding-bottom:4px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.08em;">ENV LINE</span>
+          <span style="font-size:9.5px;font-weight:700;background:${c.alarm?red:'#009944'};color:#FFF;padding:1px 6px;border-radius:10px;">${c.status}</span>
+        </div>
+        ${items.map(it=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:28px;height:28px;border-radius:50%;border:4px solid ${it.col};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;">${it.code}</div>
+              <span style="font-size:11px;font-weight:700;color:#64748B;">${it.k}</span>
+            </div>
+            <span class="f-bar" style="font-size:28px;font-weight:700;color:${it.bad?red:'#111'};">${it.v}</span>
+          </div>`).join('')}
+        <div class="f-ibm" style="font-size:8.5px;color:#64748B;display:flex;justify-content:space-between;border-top:1px solid #E5E7EB;padding-top:4px;">
+          <span>DEW ${c.dew}°C</span><span>ALT ${c.alt}</span><span>TX OK</span>
+        </div>
+      </div>`;
+    }
+    if (s.kind === 'flap') {
+      const flap = (k, v, u, bad) => `
+        <div style="background:#FFF;border:1px solid #9CA3AF;border-radius:5px;padding:6px 8px;position:relative;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 0 #CBD5E1;">
+          <div style="position:absolute;left:0;right:0;top:54%;height:1px;background:rgba(0,0,0,0.16);"></div>
+          <span style="font-size:8.5px;font-weight:700;color:#6B7280;letter-spacing:.08em;">${k}</span>
+          <div class="f-osw" style="font-size:32px;font-weight:700;line-height:1;color:${bad?red:'#111827'};">${v}<span class="f-ibm" style="font-size:10px;color:#6B7280;margin-left:2px;">${u}</span></div>
+        </div>`;
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:8px;display:flex;flex-direction:column;gap:7px;">
+        <div style="height:22px;background:#111827;color:#FFF;border-radius:4px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:700;">
+          <span style="color:${c.alarm?'#FCA5A5':'#34D399'};">● ${c.status}</span><span>DEW ${c.dew}° · ${c.alt}</span>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:7px;">
+          ${flap('TEMP', c.t, '°', c.aT)}
+          ${flap('HUMI', c.h, '%', c.aH)}
+          ${flap('LUX', c.l, 'lx', c.aL)}
+          ${flap('PRES', c.p, '', false)}
+        </div>
+      </div>`;
+    }
+    const stampBdr = s.kind==='stamp' ? `border:4px dashed ${s.acc};padding:8px;` : `padding:10px;`;
+    const headBg = s.kind==='boarding' ? `background:${c.alarm?red:s.acc};color:#FFF;margin:-10px -10px 8px;padding:7px 10px;` : `border-bottom:1.5px dashed ${s.ink};padding-bottom:6px;margin-bottom:6px;`;
+    return `
+    <div class="f-sm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};${stampBdr}display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:700;${headBg}">
+        <span>ENV TICKET #${s.id}</span><span>${c.status}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:10px;color:${s.muted};">TEMP........</span>
+        <span class="f-osw" style="font-size:38px;font-weight:700;line-height:.95;color:${c.aT?red:s.ink};">${c.t}°C</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:10px;color:${s.muted};">HUMIDITY....</span>
+        <span class="f-osw" style="font-size:26px;font-weight:700;color:${c.aH?red:s.ink};">${c.h1}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:10px;color:${s.muted};">LIGHT.......</span>
+        <span class="f-osw" style="font-size:24px;font-weight:700;color:${c.aL?red:s.ink};">${c.l} lx</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:10px;color:${s.muted};">PRESSURE....</span>
+        <span class="f-osw" style="font-size:22px;font-weight:700;">${c.p} hPa</span>
+      </div>
+      <div style="border-top:1.5px dashed ${s.ink};padding-top:5px;display:flex;justify-content:space-between;font-size:8.5px;color:${s.muted};">
+        <span>DEW ${c.dew}° · ${c.alt}</span>
+        <span style="letter-spacing:1px;color:${s.ink};font-weight:700;">|||| || |||</span>
+      </div>
+    </div>`;
+  }
+
+  // 7. EDITORIAL / ARCHITECTURAL 杂志与建筑
+  if (s.engine === 'editorial') {
+    const hi = s.mode==='monocle' ? `box-shadow:inset 0 -7px 0 ${c.alarm?'#FCA5A5':s.acc};` : '';
+    const frame = s.mode==='botanic' ? `border:3px double ${s.acc};` : (s.mode==='blueprint' ? `border:1.5px solid ${s.acc};` : '');
+    return `
+    <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:12px;display:flex;flex-direction:column;justify-content:space-between;${frame}">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.5px;letter-spacing:.12em;color:${s.muted};">
+        <span>${s.mode.toUpperCase()}</span>
+        <span style="color:${c.alarm?red:s.acc};font-weight:700;">${c.status}</span>
+      </div>
+      <div style="margin:auto 0;">
+        <div style="font-size:9px;color:${s.muted};margin-bottom:2px;">AMBIENT TEMPERATURE</div>
+        <span class="${s.fNum}" style="font-size:56px;font-weight:800;line-height:.9;letter-spacing:-.04em;color:${c.aT?red:s.ink};${hi}">${c.t}°</span>
+      </div>
+      <div style="border-top:1px solid ${s.muted};padding-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+        <div><div style="font-size:8px;color:${s.muted};">HUMI</div><div class="${s.fNum}" style="font-size:19px;font-weight:700;color:${c.aH?red:s.ink};">${c.h}%</div></div>
+        <div><div style="font-size:8px;color:${s.muted};">LUX</div><div class="${s.fNum}" style="font-size:19px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div></div>
+        <div><div style="font-size:8px;color:${s.muted};">PRES</div><div class="${s.fNum}" style="font-size:19px;font-weight:700;">${c.p}</div></div>
+      </div>
+      <div style="font-size:8px;color:${s.muted};display:flex;justify-content:space-between;">
+        <span>DEW ${c.dew}°C · ALT ${c.alt}</span><span>STM32</span>
+      </div>
+    </div>`;
+  }
+
+  // 8. DATA-VIZ 图形数据优先
+  if (s.engine === 'dataviz') {
+    const pT = Math.max(8, Math.min(100, (c.temp/45)*100));
+    const pH = Math.max(8, Math.min(100, c.humi));
+    const pL = Math.max(8, Math.min(100, (c.lux/2500)*100));
+    const pP = Math.max(8, Math.min(100, ((c.pres-970)/68)*100));
+
+    if (s.kind === 'vbars') {
+      const cols = [
+        { k:'T', v:c.t, p:pT, col:c.aT?red:s.c[0] },
+        { k:'H', v:c.h, p:pH, col:c.aH?red:s.c[1] },
+        { k:'L', v:c.l, p:pL, col:c.aL?red:s.c[2] },
+        { k:'P', v:c.p, p:pP, col:s.c[3] },
+      ];
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;">
+          <span style="color:${c.alarm?red:s.ink};">● ${c.status}</span><span style="color:${s.muted};">DEW ${c.dew}° · ${c.alt}</span>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end;padding:10px 0 6px;">
+          ${cols.map(x=>`
+            <div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;">
+              <span class="f-bar" style="font-size:16px;font-weight:700;color:${x.col};">${x.v}</span>
+              <div style="width:100%;height:120px;background:#F1F5F9;display:flex;align-items:flex-end;">
+                <div style="width:100%;height:${x.p.toFixed(0)}%;background:${x.col};"></div>
+              </div>
+              <span style="font-size:10px;font-weight:700;color:${s.muted};">${x.k}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+    if (s.kind === 'hbars') {
+      const rows = [
+        { k:'TEMP', v:`${c.t}°C`, p:pT, col:c.aT?red:s.c[0] },
+        { k:'HUMI', v:`${c.h1}%`, p:pH, col:c.aH?red:s.c[1] },
+        { k:'LUX',  v:`${c.l} lx`, p:pL, col:c.aL?red:s.c[2] },
+        { k:'PRES', v:`${c.p} hPa`, p:pP, col:s.c[3] },
+      ];
+      return `
+      <div class="f-sg" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="f-ibm" style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;">
+          <span style="color:${c.alarm?red:s.ink};">● ${c.status}</span><span style="color:${s.muted};">DEW ${c.dew}° · ${c.alt}</span>
+        </div>
+        ${rows.map(r=>`
+          <div style="height:42px;background:#E5E7EB;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:4px;">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:${r.p.toFixed(0)}%;background:${r.col};opacity:.24;"></div>
+            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${r.col};"></div>
+            <span style="position:relative;font-size:10px;font-weight:700;color:${s.muted};">${r.k}</span>
+            <span class="f-bar" style="position:relative;font-size:26px;font-weight:700;color:${r.col===red?red:s.ink};">${r.v}</span>
+          </div>`).join('')}
+      </div>`;
+    }
+    if (s.kind === 'thermo') {
+      return `
+      <div class="f-sg" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;gap:12px;">
+        <div style="width:44px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+          <span class="f-ibm" style="font-size:8px;font-weight:700;color:${s.muted};">45°</span>
+          <div style="width:16px;flex:1;background:#E2E8F0;border-radius:8px;margin:4px 0;position:relative;overflow:hidden;border:1.5px solid ${s.ink};">
+            <div style="position:absolute;left:0;right:0;bottom:0;height:${pT.toFixed(0)}%;background:${c.aT?red:s.c[0]};"></div>
+          </div>
+          <div style="width:28px;height:28px;border-radius:50%;background:${c.aT?red:s.c[0]};border:2px solid ${s.ink};margin-top:-8px;"></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="border-bottom:1.5px solid ${s.ink};padding-bottom:6px;">
+            <div class="f-ibm" style="font-size:8.5px;font-weight:700;color:${c.alarm?red:'#059669'};">● ${c.status}</div>
+            <div class="f-osw" style="font-size:46px;font-weight:700;line-height:.95;color:${c.aT?red:s.ink};">${c.t}°C</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;"><span class="f-ibm" style="font-size:9px;color:${s.muted};">HUMI</span><span class="f-osw" style="font-size:26px;font-weight:700;color:${c.aH?red:s.ink};">${c.h1}%</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;"><span class="f-ibm" style="font-size:9px;color:${s.muted};">LUX</span><span class="f-osw" style="font-size:24px;font-weight:700;color:${c.aL?red:s.ink};">${c.l} lx</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;"><span class="f-ibm" style="font-size:9px;color:${s.muted};">PRES</span><span class="f-osw" style="font-size:22px;font-weight:700;">${c.p}</span></div>
+        </div>
+      </div>`;
+    }
+    if (s.kind === 'rings') {
+      const r1=48, C1=2*Math.PI*r1, r2=30, C2=2*Math.PI*r2;
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;">
+          <span style="color:${c.alarm?red:s.c[3]};">● ${c.status}</span><span style="color:${s.muted};">DEW ${c.dew}°</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="position:relative;width:116px;height:116px;display:flex;align-items:center;justify-content:center;">
+            <svg width="116" height="116" style="position:absolute;"><circle cx="58" cy="58" r="${r1}" fill="none" stroke="#F1F5F9" stroke-width="9"/><circle cx="58" cy="58" r="${r1}" fill="none" stroke="${c.aT?red:s.c[0]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C1.toFixed(1)}" stroke-dashoffset="${(C1*(1-pT/100)).toFixed(1)}" transform="rotate(-90 58 58)"/></svg>
+            <div style="text-align:center;"><div class="f-out" style="font-size:28px;font-weight:700;line-height:1;">${c.t}°</div><div style="font-size:8px;color:${s.muted};">TEMP</div></div>
+          </div>
+          <div style="position:relative;width:82px;height:82px;display:flex;align-items:center;justify-content:center;">
+            <svg width="82" height="82" style="position:absolute;"><circle cx="41" cy="41" r="${r2}" fill="none" stroke="#F1F5F9" stroke-width="7"/><circle cx="41" cy="41" r="${r2}" fill="none" stroke="${c.aH?red:s.c[1]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C2.toFixed(1)}" stroke-dashoffset="${(C2*(1-pH/100)).toFixed(1)}" transform="rotate(-90 41 41)"/></svg>
+            <div style="text-align:center;"><div class="f-out" style="font-size:20px;font-weight:700;line-height:1;">${c.h}%</div><div style="font-size:7.5px;color:${s.muted};">HUMI</div></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid #E2E8F0;padding-top:8px;display:flex;justify-content:space-between;">
+          <div><div style="font-size:8px;color:${s.muted};">LUX</div><div class="f-out" style="font-size:22px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}<span style="font-size:9px;color:${s.muted};"> lx</span></div></div>
+          <div style="text-align:right;"><div style="font-size:8px;color:${s.muted};">PRES (${c.alt})</div><div class="f-out" style="font-size:22px;font-weight:700;">${c.p}<span style="font-size:9px;color:${s.muted};"> hPa</span></div></div>
+        </div>
+      </div>`;
+    }
+    // sparkline focus
+    const yEnd = Math.max(8, Math.min(72, 74 - (c.temp/45)*64));
+    return `
+    <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div class="f-sg" style="font-size:40px;font-weight:700;line-height:.9;color:${c.aT?red:s.ink};">${c.t}°C</div>
+        <div style="text-align:right;font-size:9px;font-weight:700;color:${c.alarm?red:'#059669'};">${c.status}<br><span style="color:${s.muted};font-weight:500;">DEW ${c.dew}°</span></div>
+      </div>
+      <div style="height:82px;border-top:1px solid #DDD;border-bottom:1px solid #DDD;display:flex;align-items:center;">
+        <svg width="220" height="78" viewBox="0 0 220 78">
+          <line x1="0" y1="20" x2="220" y2="20" stroke="${red}" stroke-dasharray="3,3" stroke-width="1" opacity=".5"/>
+          <polyline points="2,54 24,52 46,55 68,49 90,46 112,48 134,42 156,44 178,39 200,${(yEnd+4).toFixed(0)} 214,${yEnd.toFixed(0)}" fill="none" stroke="${c.aT?red:s.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="214" cy="${yEnd.toFixed(0)}" r="3.5" fill="${c.aT?red:s.ink}"/>
+        </svg>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
+        <div><div style="font-size:8px;color:${s.muted};">HUMI</div><div class="f-sg" style="font-size:20px;font-weight:700;color:${c.aH?red:s.ink};">${c.h}%</div></div>
+        <div><div style="font-size:8px;color:${s.muted};">LUX</div><div class="f-sg" style="font-size:20px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div></div>
+        <div><div style="font-size:8px;color:${s.muted};">PRES</div><div class="f-sg" style="font-size:20px;font-weight:700;">${c.p}</div></div>
+      </div>
+    </div>`;
+  }
+
+  // 9. GEOMETRIC 异形先锋
+  if (s.engine === 'geo') {
+    if (s.kind === 'split70') {
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;display:flex;">
+        <div style="width:162px;background:${c.aT?red:s.bg};color:${c.aT?'#FFF':s.ink};padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.1em;color:${c.aT?'#FFF':s.acc};">● ${c.status}</div>
+          <div>
+            <div style="font-size:8.5px;opacity:.65;margin-bottom:2px;">TEMPERATURE</div>
+            <div class="f-osw" style="font-size:60px;font-weight:700;line-height:.86;letter-spacing:-.02em;">${c.t}°</div>
+          </div>
+          <div style="font-size:8.5px;opacity:.72;border-top:1px solid currentColor;padding-top:6px;">DEW ${c.dew}°C · ${c.alt}</div>
+        </div>
+        <div style="flex:1;background:${s.bg2};color:#F8FAFC;padding:12px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;">
+          <div><div style="font-size:7.5px;color:#94A3B8;">HUMI</div><div class="f-osw" style="font-size:24px;font-weight:700;color:${c.aH?'#FCA5A5':'#FFF'};">${c.h}%</div></div>
+          <div><div style="font-size:7.5px;color:#94A3B8;">LUX</div><div class="f-osw" style="font-size:22px;font-weight:700;color:${c.aL?'#FCA5A5':'#FACC15'};">${c.l}</div></div>
+          <div><div style="font-size:7.5px;color:#94A3B8;">PRES</div><div class="f-osw" style="font-size:20px;font-weight:700;">${c.p}</div></div>
+          <div style="font-size:8px;color:${s.acc};font-weight:700;">TX ●</div>
+        </div>
+      </div>`;
+    }
+    if (s.kind === 'diag') {
+      return `
+      <div class="f-sg" style="width:240px;height:240px;background:${s.bg2};color:${s.ink};position:relative;">
+        <div style="position:absolute;inset:0;background:${c.aT?red:s.bg};clip-path:polygon(0 0, 100% 0, 100% 42%, 0 72%);"></div>
+        <div style="position:relative;z-index:1;padding:12px;height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="color:${c.aT?'#FFF':s.ink};">
+            <div class="f-ibm" style="font-size:9px;font-weight:700;letter-spacing:.1em;color:${c.aT?'#FFF':s.acc};">● ${c.status}</div>
+            <div class="f-arc" style="font-size:48px;line-height:.95;margin-top:6px;">${c.t}°</div>
+            <div class="f-ibm" style="font-size:8.5px;opacity:.7;margin-top:2px;">DEW ${c.dew}°C</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;text-align:right;">
+            <div class="f-ibm" style="text-align:left;font-size:8.5px;font-weight:700;color:#555;">ALT<br>${c.alt}</div>
+            <div style="display:flex;gap:12px;">
+              <div><div class="f-ibm" style="font-size:8px;color:#555;">HUMI</div><div class="f-osw" style="font-size:24px;font-weight:700;color:${c.aH?red:s.ink};">${c.h}%</div></div>
+              <div><div class="f-ibm" style="font-size:8px;color:#555;">LUX</div><div class="f-osw" style="font-size:24px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div></div>
+              <div><div class="f-ibm" style="font-size:8px;color:#555;">PRES</div><div class="f-osw" style="font-size:22px;font-weight:700;">${c.p}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+    if (s.kind === 'radar') {
+      return `
+      <div class="f-ibm" style="width:240px;height:240px;background:${s.bg};color:${s.ink};position:relative;display:flex;align-items:center;justify-content:center;">
+        <svg width="240" height="240" style="position:absolute;">
+          <circle cx="120" cy="120" r="102" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="120" cy="120" r="72" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+          <circle cx="120" cy="120" r="46" fill="#FFFFFF" stroke="${c.alarm?red:s.acc}" stroke-width="2.5"/>
+        </svg>
+        <div style="position:relative;text-align:center;">
+          <div class="f-out" style="font-size:32px;font-weight:700;line-height:1;color:${c.aT?red:s.ink};">${c.t}°</div>
+          <div style="font-size:8px;font-weight:700;color:${c.alarm?red:s.acc};margin-top:2px;">${c.status}</div>
+        </div>
+        <div style="position:absolute;top:10px;left:10px;"><div style="font-size:7.5px;color:#64748B;">HUMI</div><div class="f-out" style="font-size:19px;font-weight:700;color:${c.aH?red:s.ink};">${c.h}%</div></div>
+        <div style="position:absolute;top:10px;right:10px;text-align:right;"><div style="font-size:7.5px;color:#64748B;">LUX</div><div class="f-out" style="font-size:19px;font-weight:700;color:${c.aL?red:s.ink};">${c.l}</div></div>
+        <div style="position:absolute;bottom:10px;left:10px;"><div style="font-size:7.5px;color:#64748B;">PRES</div><div class="f-out" style="font-size:18px;font-weight:700;">${c.p}</div></div>
+        <div style="position:absolute;bottom:10px;right:10px;text-align:right;"><div style="font-size:7.5px;color:#64748B;">DEW/ALT</div><div class="f-out" style="font-size:13px;font-weight:700;">${c.dew}° ${c.alt}</div></div>
+      </div>`;
+    }
+    if (s.kind === 'pills') {
+      return `
+      <div class="f-out" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="height:82px;background:${c.aT?red:'#FFF'};color:${c.aT?'#FFF':s.ink};border-radius:41px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border:1.5px solid #E5E7EB;">
+          <div><div class="f-ibm" style="font-size:8.5px;font-weight:700;color:${c.aT?'#FFF':s.acc};">● ${c.status}</div><div style="font-size:38px;font-weight:700;line-height:1;">${c.t}°C</div></div>
+          <div class="f-ibm" style="font-size:9px;opacity:.65;text-align:right;">DEW<br><b>${c.dew}°</b></div>
+        </div>
+        <div style="display:flex;gap:8px;height:66px;">
+          <div style="flex:1;background:${c.aH?red:'#FFF'};color:${c.aH?'#FFF':s.ink};border-radius:33px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #E5E7EB;">
+            <span class="f-ibm" style="font-size:8px;opacity:.65;">HUMI</span><span style="font-size:24px;font-weight:700;line-height:1;">${c.h}%</span>
+          </div>
+          <div style="flex:1;background:${c.aL?red:'#FFF'};color:${c.aL?'#FFF':s.ink};border-radius:33px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #E5E7EB;">
+            <span class="f-ibm" style="font-size:8px;opacity:.65;">LUX</span><span style="font-size:24px;font-weight:700;line-height:1;">${c.l}</span>
+          </div>
+        </div>
+        <div style="height:48px;background:#111827;color:#FFF;border-radius:24px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;">
+          <span class="f-ibm" style="font-size:9px;color:#9CA3AF;">PRES · ${c.alt}</span>
+          <span style="font-size:22px;font-weight:700;">${c.p} <span style="font-size:10px;color:#9CA3AF;">hPa</span></span>
+        </div>
+      </div>`;
+    }
+    // chamfer octagon
+    return `
+    <div class="f-chk" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="height:108px;background:${c.aT?red:s.bg2};color:${c.aT?'#FFF':s.ink};clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;color:${c.aT?'#FFF':s.acc};"><span>CHAMFER·HUD</span><span>${c.status}</span></div>
+        <div style="font-size:48px;font-weight:700;line-height:.9;">${c.t}<span style="font-size:18px;">°C</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;height:98px;">
+        ${[
+          {k:'HUMI', v:`${c.h}%`, b:c.aH},
+          {k:'LUX',  v:c.l, b:c.aL},
+          {k:'PRES', v:c.p, b:false},
+        ].map(x=>`
+          <div style="background:${x.b?red:s.bg2};color:${x.b?'#FFF':s.ink};clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:8px 6px;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:8.5px;opacity:.65;font-weight:700;">${x.k}</span>
+            <span style="font-size:21px;font-weight:700;line-height:1;">${x.v}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // 10. RETRO / NATURAL 轻复古与自然材质
+  const foldCorner = s.kind==='origami'
+    ? `<div style="position:absolute;top:0;right:0;width:38px;height:38px;background:linear-gradient(225deg, #E5E7EB 49%, ${c.alarm?red:s.acc} 51%);"></div>` : '';
+  const gbBdr = (s.kind==='gb'||s.kind==='casio') ? `border:3px solid ${s.ink};` : '';
+  return `
+  <div class="f-jb" style="width:240px;height:240px;background:${s.bg};color:${s.ink};padding:12px;display:flex;flex-direction:column;justify-content:space-between;position:relative;${gbBdr}">
+    ${foldCorner}
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:700;letter-spacing:.08em;">
+      <span style="background:${c.alarm?red:s.acc};color:#FFF;padding:1px 6px;">${c.status}</span>
+      <span style="color:${s.muted};padding-right:${s.kind==='origami'?'28px':'0'};">DEW ${c.dew}°</span>
+    </div>
+    <div style="background:${s.panel};padding:10px 12px;border-left:4px solid ${c.aT?red:s.acc};display:flex;justify-content:space-between;align-items:baseline;">
+      <span style="font-size:9px;font-weight:700;color:${s.muted};">TEMP</span>
+      <span class="${s.kind==='gb'||s.kind==='casio'?'f-chk':'f-out'}" style="font-size:44px;font-weight:700;line-height:.9;color:${c.aT?red:s.ink};">${c.t}°</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="background:${s.panel};padding:8px 10px;">
+        <div style="font-size:8px;color:${s.muted};">HUMIDITY</div>
+        <div class="f-out" style="font-size:24px;font-weight:700;color:${c.aH?red:s.ink};">${c.h1}%</div>
+      </div>
+      <div style="background:${s.panel};padding:8px 10px;">
+        <div style="font-size:8px;color:${s.muted};">LIGHT</div>
+        <div class="f-out" style="font-size:24px;font-weight:700;color:${c.aL?red:s.ink};">${c.l} <span style="font-size:9px;color:${s.muted};">lx</span></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;border-top:1px solid ${s.muted};padding-top:5px;">
+      <span>PRES ${c.p} hPa</span><span style="color:${s.muted};">ALT ${c.alt}</span>
+    </div>
+  </div>`;
+}
+
+// 初始化分类栏
+const catBar = document.getElementById('catBar');
+CATS.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'cat-btn' + (c.id === 'all' ? ' active' : '');
+  b.dataset.cat = c.id;
+  b.textContent = c.name;
+  b.addEventListener('click', () => {
+    state.cat = c.id;
+    document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x === b));
+    applyFilter();
+  });
+  catBar.appendChild(b);
+});
+
+// 初始化 50 个DOM容器
+const gallery = document.getElementById('gallery');
+SCHEMES.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.dataset.cat = s.cat;
+  el.dataset.id = s.id;
+  el.innerHTML = `
+    <div class="bezel"><div class="vp"><div class="lcd" id="lcd-${s.id}"></div></div></div>
+    <div class="caption">
+      <div class="cap-info">
+        <div class="cap-top">#${String(s.id).padStart(2,'0')} · ${s.skill}</div>
+        <div class="cap-name">${s.name}</div>
+        <div class="cap-desc">${s.desc}</div>
+      </div>
+      <button class="hide-btn" data-id="${s.id}" title="屏蔽隐藏此方案">✕ 屏蔽</button>
+    </div>`;
+  el.querySelector('.hide-btn').addEventListener('click', e => {
+    if (state.hidden.has(s.id)) state.hidden.delete(s.id);
+    else state.hidden.add(s.id);
+    saveHidden();
+    applyFilter();
+  });
+  gallery.appendChild(el);
+});
+
+function applyFilter() {
+  const remain = SCHEMES.length - state.hidden.size;
+  document.querySelector('.cat-btn[data-cat="all"]').textContent = `剩余全部 (${remain})`;
+  document.querySelector('.cat-btn[data-cat="hidden"]').textContent = `已屏蔽 (${state.hidden.size})`;
+  document.querySelectorAll('.item').forEach(el => {
+    const id = Number(el.dataset.id);
+    const isHidden = state.hidden.has(id);
+    const btn = el.querySelector('.hide-btn');
+    btn.textContent = isHidden ? '↺ 恢复' : '✕ 屏蔽';
+    btn.classList.toggle('restore', isHidden);
+    let show = false;
+    if (state.cat === 'hidden') show = isHidden;
+    else if (state.cat === 'all') show = !isHidden;
+    else show = !isHidden && el.dataset.cat === state.cat;
+    el.classList.toggle('hidden', !show);
+  });
+}
+
+function renderAll() {
+  const c = getCtx();
+  document.getElementById('vT').textContent = `${c.t}°C`;
+  document.getElementById('vH').textContent = `${c.h1}%`;
+  document.getElementById('vL').textContent = `${c.l} lx`;
+  document.getElementById('vP').textContent = c.p1;
+  SCHEMES.forEach(s => {
+    document.getElementById(`lcd-${s.id}`).innerHTML = renderEngine(s, c);
+  });
+}
+
+// 绑定事件
+[['rT','temp'],['rH','humi'],['rL','lux'],['rP','pres']].forEach(([id,k]) => {
+  document.getElementById(id).addEventListener('input', e => {
+    state[k] = parseFloat(e.target.value);
+    document.getElementById('bUnhideAll').addEventListener('click', () => {
+  state.hidden.clear();
+  saveHidden();
+  if (state.cat === 'hidden') {
+    state.cat = 'all';
+    document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === 'all'));
+  }
+  applyFilter();
+});
+
+applyFilter();
+renderAll();
+  });
+});
+
+document.getElementById('b1x').addEventListener('click', () => {
+  document.documentElement.style.setProperty('--scale', '1');
+  document.body.classList.remove('z2');
+  document.getElementById('b1x').classList.add('active');
+  document.getElementById('b2x').classList.remove('active');
+});
+document.getElementById('b2x').addEventListener('click', () => {
+  document.documentElement.style.setProperty('--scale', '2');
+  document.body.classList.add('z2');
+  document.getElementById('b2x').classList.add('active');
+  document.getElementById('b1x').classList.remove('active');
+});
+document.getElementById('bAlarm').addEventListener('click', () => {
+  state.temp = 38.2; state.humi = 84.5; state.lux = 2480;
+  document.getElementById('rT').value = state.temp;
+  document.getElementById('rH').value = state.humi;
+  document.getElementById('rL').value = state.lux;
+  document.getElementById('bUnhideAll').addEventListener('click', () => {
+  state.hidden.clear();
+  saveHidden();
+  if (state.cat === 'hidden') {
+    state.cat = 'all';
+    document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === 'all'));
+  }
+  applyFilter();
+});
+
+applyFilter();
+renderAll();
+});
+document.getElementById('bReset').addEventListener('click', () => {
+  state.temp = 24.6; state.humi = 55.4; state.lux = 428; state.pres = 1012.4;
+  document.getElementById('rT').value = state.temp;
+  document.getElementById('rH').value = state.humi;
+  document.getElementById('rL').value = state.lux;
+  document.getElementById('rP').value = state.pres;
+  document.getElementById('bUnhideAll').addEventListener('click', () => {
+  state.hidden.clear();
+  saveHidden();
+  if (state.cat === 'hidden') {
+    state.cat = 'all';
+    document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === 'all'));
+  }
+  applyFilter();
+});
+
+applyFilter();
+renderAll();
+});
+
+document.getElementById('bUnhideAll').addEventListener('click', () => {
+  state.hidden.clear();
+  saveHidden();
+  if (state.cat === 'hidden') {
+    state.cat = 'all';
+    document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === 'all'));
+  }
+  applyFilter();
+});
+
+applyFilter();
+renderAll();
+</script>
+</body>
+</html>

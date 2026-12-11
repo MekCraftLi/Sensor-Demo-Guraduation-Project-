@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>240×240 亮色主题 · 反 AI 模板化设计方案集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=IBM+Plex+Mono:wght@500;600;700&family=Oswald:wght@600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page-bg: #EAE8E1;
+    --page-ink: #141413;
+    --page-muted: #5C5B55;
+    --page-line: #C8C5BC;
+    --scale: 1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--page-bg);
+    color: var(--page-ink);
+    font-family: "Space Grotesk", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    padding: 28px 20px 56px;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  /* 顶部杂志风页头（本身也拒绝 AI 紫蓝渐变） */
+  .page-header {
+    border-top: 3px solid #141413;
+    border-bottom: 1px solid #141413;
+    padding: 16px 0 14px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .page-header p {
+    font-size: 13px;
+    color: var(--page-muted);
+    margin-top: 4px;
+  }
+
+  .skill-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+  }
+
+  .skill-badges span {
+    border: 1px solid #141413;
+    padding: 3px 8px;
+    background: #F6F5F0;
+  }
+
+  /* 全局实时控制台 */
+  .toolbar {
+    background: #F6F5F0;
+    border: 1.5px solid #141413;
+    padding: 14px 16px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sliders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .sl-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 140px;
+    flex: 1;
+  }
+
+  .sl-item label {
+    display: flex;
+    justify-content: space-between;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .sl-item input[type="range"] {
+    width: 100%;
+    accent-color: #FF4D00;
+    cursor: pointer;
+  }
+
+  .tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .t-btn {
+    border: 1.5px solid #141413;
+    background: #F6F5F0;
+    color: #141413;
+    padding: 7px 12px;
+    font-family: "IBM Plex Mono", "PingFang SC", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .t-btn:hover { background: #141413; color: #F6F5F0; }
+  .t-btn.active { background: #141413; color: #F6F5F0; }
+  .t-btn.alarm-btn { border-color: #D92323; color: #D92323; }
+  .t-btn.alarm-btn:hover, .t-btn.alarm-btn.active { background: #D92323; color: #FFF; }
+
+  /* 4 方案对比画廊 */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 28px;
+    align-items: start;
+  }
+
+  body.zoom-2x .gallery {
+    grid-template-columns: repeat(auto-fit, minmax(510px, 1fr));
+  }
+
+  .concept-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .concept-meta {
+    width: 100%;
+    max-width: calc(240px * var(--scale) + 28px);
+    border-top: 1.5px solid #141413;
+    padding-top: 8px;
+  }
+
+  .concept-meta .tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #FF4D00;
+  }
+
+  .concept-meta h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 2px 0 4px;
+  }
+
+  .concept-meta p {
+    font-size: 12px;
+    color: var(--page-muted);
+    line-height: 1.5;
+  }
+
+  /* 物理外壳（克制浅灰工业框，突出屏幕本身） */
+  .screen-frame {
+    background: #1C1C1B;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+  }
+
+  .viewport {
+    width: calc(240px * var(--scale));
+    height: calc(240px * var(--scale));
+    overflow: hidden;
+    background: #FFF;
+  }
+
+  .lcd {
+    width: 240px;
+    height: 240px;
+    transform: scale(var(--scale));
+    transform-origin: top left;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+    position: relative;
+  }
+
+  /* ==================================================================
+     方案 1：BRAUN / TE-01 · 德国博朗 + Teenage Engineering 工业仪器风
+     配色：暖灰白 #ECEAE2 + 炭黑 #141413 + 唯一安全橙 #FF4D00
+     结构：0px 锐利直角 + 暴露结构网格线 + 主角温度 + 点阵标尺 + 底部三槽
+     ================================================================== */
+  .lcd-braun {
+    background: #ECEAE2;
+    color: #141413;
+    border: 2px solid #141413;
+    display: flex;
+    flex-direction: column;
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  .b-top {
+    height: 24px;
+    border-bottom: 1.5px solid #141413;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .b-pill {
+    background: #141413;
+    color: #ECEAE2;
+    padding: 1px 5px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .lcd-braun.alarm .b-pill {
+    background: #FF4D00;
+    color: #FFFFFF;
+  }
+
+  .b-hero {
+    height: 118px;
+    border-bottom: 1.5px solid #141413;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .b-hero-main {
+    flex: 1;
+    padding: 8px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .b-k {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #5E5D57;
+  }
+
+  .b-big-num {
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    color: #141413;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .b-big-num .deg {
+    font-size: 24px;
+    color: #FF4D00;
+    margin-left: 2px;
+    margin-top: 2px;
+  }
+
+  .b-hero-scale {
+    width: 48px;
+    border-left: 1px solid #141413;
+    background: #E2E0D6;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .b-steps {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    width: 100%;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .b-step {
+    height: 6px;
+    width: 100%;
+    background: #CAC7BC;
+  }
+
+  .b-step.on { background: #141413; }
+  .b-step.hot { background: #FF4D00; }
+
+  .b-row3 {
+    height: 70px;
+    border-bottom: 1.5px solid #141413;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr;
+  }
+
+  .b-cell {
+    padding: 6px 6px 5px 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .b-cell + .b-cell {
+    border-left: 1px solid #141413;
+  }
+
+  .b-cell.alarm-cell {
+    background: #FF4D00;
+    color: #FFF;
+  }
+
+  .b-cell.alarm-cell .b-k,
+  .b-cell.alarm-cell .b-u { color: #FFE3D6; }
+
+  .b-val {
+    font-family: "Oswald", sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 0.95;
+  }
+
+  .b-u {
+    font-size: 8.5px;
+    font-weight: 600;
+    color: #5E5D57;
+  }
+
+  .b-foot {
+    height: 24px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 8.5px;
+    font-weight: 600;
+    color: #4A4944;
+    background: #E4E2D9;
+  }
+
+  .b-tx-sq {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #9E9C93;
+    margin-right: 3px;
+  }
+  .b-tx-sq.on { background: #FF4D00; }
+
+  /* ==================================================================
+     方案 2：SWISS GRID-02 · 瑞士国际主义平面排版风
+     配色：骨白纸底 #F8F7F2 + 极深墨黑 #0D0D0D + 信号红 #D92323
+     结构：零卡片！纯排版网格 + 非对称左右双栏 + 极致字阶反差
+     ================================================================== */
+  .lcd-swiss {
+    background: #F8F7F2;
+    color: #0D0D0D;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    font-family: "Space Grotesk", sans-serif;
+  }
+
+  .s-head {
+    height: 22px;
+    border-bottom: 2.5px solid #0D0D0D;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+
+  .s-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  .s-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #D92323;
+  }
+
+  .s-body {
+    flex: 1;
+    display: flex;
+    padding-top: 8px;
+  }
+
+  .s-left {
+    width: 136px;
+    border-right: 1px solid #0D0D0D;
+    padding-right: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s-block-t {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #D4D1C7;
+  }
+
+  .s-lbl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #6E6C64;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .s-giant {
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .s-giant.warn { color: #D92323; }
+
+  .s-giant-h {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .s-giant-h.warn { color: #D92323; }
+
+  .s-unit-inline {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6E6C64;
+    margin-left: 2px;
+  }
+
+  .s-right {
+    flex: 1;
+    padding-left: 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s-mini-item {
+    border-bottom: 1px solid #E2DFD5;
+    padding-bottom: 5px;
+  }
+
+  .s-mini-v {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .s-mini-v.warn { color: #D92323; }
+
+  .s-meta-pair {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #4A4943;
+  }
+
+  .s-stamp {
+    height: 24px;
+    background: #0D0D0D;
+    color: #F8F7F2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .lcd-swiss.alarm .s-stamp {
+    background: #D92323;
+    color: #FFFFFF;
+  }
+
+  /* ==================================================================
+     方案 3：E-INK METER-03 · 电子墨水表盘 + 人文衬线数字风
+     配色：电子纸暖白 #F3F2EC + 墨黑 #121212 + 墨绿 #1A6B4A / 朱红 #C81E1E
+     结构：180° 实体刻度半圆仪表盘 + Fraunces 衬线大数字 + 虚线三分栏
+     ================================================================== */
+  .lcd-eink {
+    background: #F3F2EC;
+    color: #121212;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  .e-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #4F4E47;
+  }
+
+  .e-stat-ok { color: #1A6B4A; }
+  .lcd-eink.alarm .e-stat-ok { color: #C81E1E; }
+
+  .e-dial-wrap {
+    position: relative;
+    width: 222px;
+    height: 122px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .e-dial-center {
+    position: absolute;
+    bottom: 6px;
+    text-align: center;
+    width: 100%;
+  }
+
+  .e-serif-num {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: #121212;
+  }
+
+  .lcd-eink.alarm .e-serif-num { color: #C81E1E; }
+
+  .e-dial-sub {
+    font-size: 9px;
+    font-weight: 600;
+    color: #63625A;
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .e-divider {
+    border-top: 1px dashed #9A988E;
+    margin: 2px 0;
+  }
+
+  .e-row3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  .e-m-k {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #6E6D64;
+    letter-spacing: 0.08em;
+  }
+
+  .e-m-v {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+
+  .e-m-v.warn { color: #C81E1E; }
+
+  .e-m-u {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 8.5px;
+    color: #6E6D64;
+  }
+
+  .e-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #121212;
+    padding-top: 4px;
+    font-size: 8.5px;
+    font-weight: 700;
+  }
+
+  .e-lux-dots {
+    display: flex;
+    gap: 2px;
+  }
+
+  .e-lux-dot {
+    width: 6px;
+    height: 6px;
+    border: 1px solid #121212;
+  }
+  .e-lux-dot.fill { background: #121212; }
+
+  /* ==================================================================
+     方案 4：NEO-BRUTAL BLOCK-04 · 蒙德里安色块拼接风
+     配色：奶白 #FAF8F3 + 芥末黄 #F5CE42 + 薄荷青 #BEE7D8 + 天青水位 #A6DAF8
+     结构：2px 纯黑粗线无间隙拼接 + 湿度真实液位上升背景 + 0px 直角
+     ================================================================== */
+  .lcd-brutal {
+    background: #121212;
+    border: 2px solid #121212;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: "Space Mono", monospace;
+    color: #121212;
+  }
+
+  .n-top-row {
+    height: 130px;
+    display: flex;
+    gap: 2px;
+  }
+
+  .n-temp-block {
+    width: 148px;
+    background: #FAF8F3;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .n-temp-block.warn {
+    background: #FF3B30;
+    color: #FFFFFF;
+  }
+
+  .n-pill {
+    display: inline-block;
+    background: #121212;
+    color: #FAF8F3;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    letter-spacing: 0.06em;
+    align-self: flex-start;
+  }
+
+  .n-temp-block.warn .n-pill {
+    background: #FFFFFF;
+    color: #FF3B30;
+  }
+
+  .n-big {
+    font-family: "Archivo Black", "Arial Black", sans-serif;
+    font-size: 40px;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .n-subline {
+    font-size: 9px;
+    font-weight: 700;
+    opacity: 0.72;
+  }
+
+  /* 右上：真实水位填充湿度块 */
+  .n-humi-block {
+    flex: 1;
+    background: #EFECE4;
+    position: relative;
+    overflow: hidden;
+    padding: 8px 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .n-liquid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 55%;
+    background: #9ED6F7;
+    border-top: 2px solid #121212;
+    transition: height 0.25s;
+  }
+
+  .n-humi-block.warn .n-liquid {
+    background: #FF6B6B;
+  }
+
+  .n-humi-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .n-h-num {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 27px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .n-bot-row {
+    flex: 1;
+    display: flex;
+    gap: 2px;
+  }
+
+  .n-lux-block {
+    width: 112px;
+    background: #F5CE42;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .n-lux-block.warn {
+    background: #FF3B30;
+    color: #FFFFFF;
+  }
+
+  .n-pres-block {
+    flex: 1;
+    background: #BCE6D5;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .n-mid-num {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 27px;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+
+  .n-block-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="page-header">
+    <div>
+      <h1>240×240 亮色主题 · 反 AI 模板化设计方案集</h1>
+      <p>应用 Anthropic Frontend-Design 原则：打破 2×2 均等圆角暗色卡片，探索 4 种截然不同的亮色硬件美学</p>
+    </div>
+    <div class="skill-badges">
+      <span>NO DARK SLATE</span>
+      <span>NO 2×2 ROUNDED CARDS</span>
+      <span>ASYMMETRIC GRID</span>
+      <span>PURE ASCII &lt;10KB</span>
+    </div>
+  </header>
+
+  <!-- 全局同步仿真控制条 -->
+  <div class="toolbar">
+    <div class="sliders">
+      <div class="sl-item">
+        <label><span>TEMP (&gt;35° ALARM)</span><span id="vT">24.6°C</span></label>
+        <input type="range" id="rT" min="0" max="45" step="0.1" value="24.6">
+      </div>
+      <div class="sl-item">
+        <label><span>HUMI (&gt;80% ALARM)</span><span id="vH">55.4%</span></label>
+        <input type="range" id="rH" min="15" max="95" step="0.1" value="55.4">
+      </div>
+      <div class="sl-item">
+        <label><span>LUX (&gt;2000 ALARM)</span><span id="vL">428 lx</span></label>
+        <input type="range" id="rL" min="0" max="3200" step="1" value="428">
+      </div>
+      <div class="sl-item">
+        <label><span>PRES (hPa)</span><span id="vP">1012.4</span></label>
+        <input type="range" id="rP" min="970" max="1038" step="0.1" value="1012.4">
+      </div>
+    </div>
+
+    <div class="tool-actions">
+      <button class="t-btn active" id="btn1x">1× 原生</button>
+      <button class="t-btn" id="btn2x">2× 放大</button>
+      <button class="t-btn alarm-btn" id="btnAlarm">🚨 报警态</button>
+      <button class="t-btn" id="btnReset">↺ 正常态</button>
+    </div>
+  </div>
+
+  <!-- 4 套亮色方案并排实时对比 -->
+  <div class="gallery">
+
+    <!-- 方案 1：BRAUN / TE-01 -->
+    <div class="concept-col">
+      <div class="screen-frame">
+        <div class="viewport">
+          <div class="lcd lcd-braun" id="lcd1">
+            <div class="b-top">
+              <span>ENV·01</span>
+              <span class="b-pill" id="b1Pill">COMFORT</span>
+            </div>
+            <div class="b-hero">
+              <div class="b-hero-main">
+                <span class="b-k">TEMPERATURE / °C</span>
+                <div class="b-big-num">
+                  <span id="b1T">24.6</span><span class="deg">°</span>
+                </div>
+              </div>
+              <div class="b-hero-scale">
+                <span style="font-size:7.5px; font-weight:700; color:#FF4D00;">35°</span>
+                <div class="b-steps" id="b1Steps"></div>
+                <span style="font-size:7.5px; font-weight:700; color:#5E5D57;">0°</span>
+              </div>
+            </div>
+            <div class="b-row3">
+              <div class="b-cell" id="b1CellH">
+                <span class="b-k">HUMI</span>
+                <div class="b-val" id="b1H">55</div>
+                <span class="b-u">%RH</span>
+              </div>
+              <div class="b-cell" id="b1CellL">
+                <span class="b-k">LUX</span>
+                <div class="b-val" id="b1L">428</div>
+                <span class="b-u" id="b1LTag">INDOOR</span>
+              </div>
+              <div class="b-cell">
+                <span class="b-k">PRES</span>
+                <div class="b-val" id="b1P">1012</div>
+                <span class="b-u">hPa</span>
+              </div>
+            </div>
+            <div class="b-foot">
+              <span id="b1Dew">DEW 15° · +7m</span>
+              <span><span class="b-tx-sq" id="b1Tx"></span>TX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="concept-meta">
+        <span class="tag">SCHEME 01 · DIETER RAMS / TE</span>
+        <h2>博朗精密仪器风（强烈推荐）</h2>
+        <p>暖工程灰白底 + 0px 锐利黑线 + <strong>唯一国际安全橙点缀</strong>。温度做视觉主角配右侧机械点阵标尺，下部三栏读数槽，硬件仪表味极浓。</p>
+      </div>
+    </div>
+
+    <!-- 方案 2：SWISS GRID-02 -->
+    <div class="concept-col">
+      <div class="screen-frame">
+        <div class="viewport">
+          <div class="lcd lcd-swiss" id="lcd2">
+            <div class="s-head">
+              <span class="s-title">METEO—01</span>
+              <span class="s-dot" id="s2Dot"></span>
+            </div>
+            <div class="s-body">
+              <div class="s-left">
+                <div class="s-block-t">
+                  <span class="s-lbl">TEMP / °C</span>
+                  <div class="s-giant" id="s2T">24.6</div>
+                </div>
+                <div>
+                  <span class="s-lbl">HUMIDITY / %</span>
+                  <div class="s-giant-h" id="s2H">55.4</div>
+                </div>
+              </div>
+              <div class="s-right">
+                <div class="s-mini-item">
+                  <span class="s-lbl">LUX</span>
+                  <div class="s-mini-v" id="s2L">428</div>
+                </div>
+                <div class="s-mini-item">
+                  <span class="s-lbl">PRES hPa</span>
+                  <div class="s-mini-v" id="s2P">1012</div>
+                </div>
+                <div class="s-meta-pair">
+                  <div id="s2Alt">ALT +7m</div>
+                  <div id="s2Dew">DEW 15°</div>
+                </div>
+                <div class="s-stamp" id="s2Stamp">COMFORT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="concept-meta">
+        <span class="tag">SCHEME 02 · SWISS TYPOGRAPHY</span>
+        <h2>瑞士国际主义排版风</h2>
+        <p><strong>彻底放弃卡片容器</strong>，用纯纸白底、粗黑结构线和强烈字号反差构成画面。极简、极度克制，仅需画直线和 3 个字号即可在 STM32 完美还原。</p>
+      </div>
+    </div>
+
+    <!-- 方案 3：E-INK METER-03 -->
+    <div class="concept-col">
+      <div class="screen-frame">
+        <div class="viewport">
+          <div class="lcd lcd-eink" id="lcd3">
+            <div class="e-top">
+              <span class="e-stat-ok" id="e3Stat">● COMFORT</span>
+              <span id="e3Tx">TX · OK</span>
+            </div>
+            <div class="e-dial-wrap">
+              <svg width="214" height="118" viewBox="0 0 214 118" id="e3Svg"></svg>
+              <div class="e-dial-center">
+                <div class="e-serif-num" id="e3T">24.6°</div>
+                <div class="e-dial-sub" id="e3Dew">DEW 15°C · TEMP</div>
+              </div>
+            </div>
+            <div class="e-divider"></div>
+            <div class="e-row3">
+              <div>
+                <div class="e-m-k">HUMI</div>
+                <div class="e-m-v" id="e3H">55<span class="e-m-u">%</span></div>
+              </div>
+              <div>
+                <div class="e-m-k">LUX</div>
+                <div class="e-m-v" id="e3L">428</div>
+              </div>
+              <div>
+                <div class="e-m-k">PRES</div>
+                <div class="e-m-v" id="e3P">1012</div>
+              </div>
+            </div>
+            <div class="e-foot">
+              <span id="e3Alt">ALT +7m</span>
+              <div class="e-lux-dots" id="e3LuxDots"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="concept-meta">
+        <span class="tag">SCHEME 03 · E-INK &amp; SERIF DIAL</span>
+        <h2>电子墨水半圆表盘风</h2>
+        <p>打破纯矩形排版！采用 180° 实体刻度半圆仪表盘，搭配 <strong>Fraunces 人文衬线大数字</strong> 与等宽副标，呈现类似精工/无印良品的高级气象仪质感。</p>
+      </div>
+    </div>
+
+    <!-- 方案 4：NEO-BRUTAL BLOCK-04 -->
+    <div class="concept-col">
+      <div class="screen-frame">
+        <div class="viewport">
+          <div class="lcd lcd-brutal" id="lcd4">
+            <div class="n-top-row">
+              <div class="n-temp-block" id="n4TempBox">
+                <span class="n-pill" id="n4Pill">COMFORT</span>
+                <div class="n-big" id="n4T">24.6°</div>
+                <div class="n-subline" id="n4Dew">TEMP · DEW 15°</div>
+              </div>
+              <div class="n-humi-block" id="n4HumiBox">
+                <div class="n-liquid" id="n4Liquid"></div>
+                <div class="n-humi-content">
+                  <span style="font-size:9.5px; font-weight:700;">HUMI</span>
+                  <div>
+                    <div class="n-h-num" id="n4H">55%</div>
+                    <div style="font-size:8.5px; font-weight:700;" id="n4HTag">OK</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="n-bot-row">
+              <div class="n-lux-block" id="n4LuxBox">
+                <div class="n-block-head">
+                  <span>LUX</span>
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="8" cy="8" r="3"/>
+                    <line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/>
+                    <line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/>
+                  </svg>
+                </div>
+                <div class="n-mid-num" id="n4L">428</div>
+                <div style="font-size:8.5px; font-weight:700;" id="n4LTag">INDOOR</div>
+              </div>
+              <div class="n-pres-block">
+                <div class="n-block-head">
+                  <span>PRES</span>
+                  <span id="n4Tx">TX●</span>
+                </div>
+                <div class="n-mid-num" id="n4P">1012</div>
+                <div style="font-size:8.5px; font-weight:700;" id="n4Alt">hPa · +7m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="concept-meta">
+        <span class="tag">SCHEME 04 · MONDRIAN COLOR-BLOCK</span>
+        <h2>蒙德里安粗黑线色块风</h2>
+        <p>高辨识度色块拼接（奶白 / 芥末黄 / 薄荷青）+ 2px 纯黑粗线，右上角湿度块内置<strong>真实液位背景</strong>。在 STM32 上全是纯色矩形填充，移植最简单！</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const st = { temp: 24.6, humi: 55.4, lux: 428, pres: 1012.4 };
+  const TH = { temp: 35.0, humi: 80.0, lux: 2000 };
+  const $ = id => document.getElementById(id);
+
+  function calcDew(t, rh) {
+    const a = 17.625, b = 243.04;
+    const g = Math.log(Math.max(rh, 1) / 100) + (a * t) / (b + t);
+    return (b * g) / (a - g);
+  }
+
+  function calcAlt(p) {
+    return 44330 * (1 - Math.pow(p / 1013.25, 1 / 5.255));
+  }
+
+  function renderDial(temp, isAlarm) {
+    const pct = Math.max(0, Math.min(1, temp / 45));
+    const cx = 107, cy = 106, r = 86;
+    const startA = Math.PI, endA = Math.PI + pct * Math.PI;
+    const x1 = cx + r * Math.cos(startA), y1 = cy + r * Math.sin(startA);
+    const x2 = cx + r * Math.cos(endA), y2 = cy + r * Math.sin(endA);
+    const arcColor = isAlarm ? '#C81E1E' : '#121212';
+
+    // 生成 19 条精密刻度线
+    let ticks = '';
+    for (let i = 0; i <= 18; i++) {
+      const a = Math.PI + (i / 18) * Math.PI;
+      const major = i % 3 === 0;
+      const rIn = major ? r - 12 : r - 7;
+      const rOut = r - 2;
+      const tx1 = cx + rIn * Math.cos(a), ty1 = cy + rIn * Math.sin(a);
+      const tx2 = cx + rOut * Math.cos(a), ty2 = cy + rOut * Math.sin(a);
+      const col = i >= 14 ? '#C81E1E' : '#5E5D55';
+      ticks += `<line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${col}" stroke-width="${major ? 1.5 : 1}"/>`;
+    }
+
+    // 指针小三角
+    const px = cx + (r - 1) * Math.cos(endA), py = cy + (r - 1) * Math.sin(endA);
+
+    $('e3Svg').innerHTML = `
+      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#D5D3C9" stroke-width="6"/>
+      ${pct > 0.01 ? `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${arcColor}" stroke-width="6"/>` : ''}
+      ${ticks}
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${isAlarm ? '#C81E1E' : '#1A6B4A'}" stroke="#F3F2EC" stroke-width="1.5"/>
+    `;
+  }
+
+  function render() {
+    const { temp, humi, lux, pres } = st;
+    const aT = temp > TH.temp, aH = humi > TH.humi, aL = lux > TH.lux;
+    const anyAlarm = aT || aH || aL;
+    const dew = Math.round(calcDew(temp, humi));
+    const alt = Math.round(calcAlt(pres));
+    const altStr = `${alt >= 0 ? '+' : ''}${alt}m`;
+    const luxTag = aL ? 'HIGH' : (lux < 50 ? 'DARK' : (lux < 300 ? 'DIM' : (lux < 1000 ? 'INDOOR' : 'BRIGHT')));
+    const statusWord = anyAlarm ? 'ALARM' : (temp > 30 ? 'WARM' : (temp < 15 ? 'COOL' : (humi > 70 ? 'HUMID' : (humi < 30 ? 'DRY' : 'COMFORT'))));
+
+    // 更新滑块读数
+    $('vT').textContent = `${temp.toFixed(1)}°C`;
+    $('vH').textContent = `${humi.toFixed(1)}%`;
+    $('vL').textContent = `${Math.round(lux)} lx`;
+    $('vP').textContent = pres.toFixed(1);
+
+    // ===== 方案 1: BRAUN / TE-01 =====
+    $('lcd1').classList.toggle('alarm', anyAlarm);
+    $('b1Pill').textContent = anyAlarm ? 'ALARM!' : statusWord;
+    $('b1T').textContent = temp.toFixed(1);
+    $('b1H').textContent = Math.round(humi);
+    $('b1L').textContent = Math.round(lux);
+    $('b1LTag').textContent = luxTag;
+    $('b1P').textContent = Math.round(pres);
+    $('b1Dew').textContent = `DEW ${dew}° · ${altStr}`;
+    $('b1CellH').classList.toggle('alarm-cell', aH);
+    $('b1CellL').classList.toggle('alarm-cell', aL);
+
+    const activeSteps = Math.max(1, Math.min(10, Math.round((temp / 45) * 10)));
+    let stepsHtml = '';
+    for (let i = 1; i <= 10; i++) {
+      let cls = 'b-step';
+      if (i <= activeSteps) cls += (i >= 8 || aT) ? ' hot' : ' on';
+      stepsHtml += `<div class="${cls}"></div>`;
+    }
+    $('b1Steps').innerHTML = stepsHtml;
+
+    // ===== 方案 2: SWISS GRID-02 =====
+    $('lcd2').classList.toggle('alarm', anyAlarm);
+    $('s2T').textContent = temp.toFixed(1);
+    $('s2T').classList.toggle('warn', aT);
+    $('s2H').textContent = humi.toFixed(1);
+    $('s2H').classList.toggle('warn', aH);
+    $('s2L').textContent = Math.round(lux);
+    $('s2L').classList.toggle('warn', aL);
+    $('s2P').textContent = Math.round(pres);
+    $('s2Alt').textContent = `ALT ${altStr}`;
+    $('s2Dew').textContent = `DEW ${dew}°`;
+    $('s2Stamp').textContent = anyAlarm ? 'ALARM!' : statusWord;
+
+    // ===== 方案 3: E-INK METER-03 =====
+    $('lcd3').classList.toggle('alarm', anyAlarm);
+    $('e3Stat').textContent = anyAlarm ? '▲ ALARM' : `● ${statusWord}`;
+    $('e3T').textContent = `${temp.toFixed(1)}°`;
+    $('e3Dew').textContent = `DEW ${dew}°C · TEMP`;
+    $('e3H').innerHTML = `${Math.round(humi)}<span class="e-m-u">%</span>`;
+    $('e3H').classList.toggle('warn', aH);
+    $('e3L').textContent = Math.round(lux);
+    $('e3L').classList.toggle('warn', aL);
+    $('e3P').textContent = Math.round(pres);
+    $('e3Alt').textContent = `ALT ${altStr}`;
+    renderDial(temp, aT);
+
+    const luxBars = Math.max(1, Math.min(10, Math.round((lux / 2500) * 10)));
+    let dotsHtml = '';
+    for (let i = 1; i <= 10; i++) {
+      dotsHtml += `<span class="e-lux-dot${i <= luxBars ? ' fill' : ''}"></span>`;
+    }
+    $('e3LuxDots').innerHTML = dotsHtml;
+
+    // ===== 方案 4: NEO-BRUTAL BLOCK-04 =====
+    $('n4TempBox').classList.toggle('warn', aT);
+    $('n4HumiBox').classList.toggle('warn', aH);
+    $('n4LuxBox').classList.toggle('warn', aL);
+    $('n4Pill').textContent = anyAlarm ? 'ALARM!' : statusWord;
+    $('n4T').textContent = `${temp.toFixed(1)}°`;
+    $('n4Dew').textContent = `TEMP · DEW ${dew}°`;
+    $('n4H').textContent = `${Math.round(humi)}%`;
+    $('n4HTag').textContent = aH ? 'HIGH' : (humi < 30 ? 'DRY' : (humi > 70 ? 'WET' : 'OK'));
+    $('n4Liquid').style.height = `${Math.max(15, Math.min(92, humi))}%`;
+    $('n4L').textContent = Math.round(lux);
+    $('n4LTag').textContent = luxTag;
+    $('n4P').textContent = Math.round(pres);
+    $('n4Alt').textContent = `hPa · ${altStr}`;
+  }
+
+  // 事件绑定
+  const bind = (id, key) => $(id).addEventListener('input', e => {
+    st[key] = parseFloat(e.target.value);
+    render();
+  });
+  bind('rT', 'temp'); bind('rH', 'humi'); bind('rL', 'lux'); bind('rP', 'pres');
+
+  $('btn1x').addEventListener('click', () => {
+    document.documentElement.style.setProperty('--scale', '1');
+    document.body.classList.remove('zoom-2x');
+    $('btn1x').classList.add('active'); $('btn2x').classList.remove('active');
+  });
+  $('btn2x').addEventListener('click', () => {
+    document.documentElement.style.setProperty('--scale', '2');
+    document.body.classList.add('zoom-2x');
+    $('btn2x').classList.add('active'); $('btn1x').classList.remove('active');
+  });
+
+  $('btnAlarm').addEventListener('click', () => {
+    st.temp = 38.2; st.humi = 84.0; st.lux = 2450;
+    $('rT').value = st.temp; $('rH').value = st.humi; $('rL').value = st.lux;
+    render();
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    st.temp = 24.6; st.humi = 55.4; st.lux = 428; st.pres = 1012.4;
+    $('rT').value = st.temp; $('rH').value = st.humi; $('rL').value = st.lux; $('rP').value = st.pres;
+    render();
+  });
+
+  // 串口发送心跳闪烁
+  setInterval(() => {
+    $('b1Tx').classList.add('on');
+    $('s2Dot').style.opacity = '0.35';
+    $('n4Tx').style.opacity = '0.35';
+    setTimeout(() => {
+      $('b1Tx').classList.remove('on');
+      $('s2Dot').style.opacity = '1';
+      $('n4Tx').style.opacity = '1';
+    }, 240);
+  }, 1800);
+
+  render();
+</script>
+</body>
+</html>

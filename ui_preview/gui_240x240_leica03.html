@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#03 Leica Silver Red · 1.54寸 240×240 梯级字号放大精修</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --scale: 1;
+    --bg: #EAEAE6;
+    --ink: #121212;
+    --muted: #5A5A56;
+    --leica-bg: #F2F2F0;
+    --leica-panel: #E6E6E2;
+    --leica-ink: #121212;
+    --leica-muted: #585854;
+    --leica-red: #E11D2E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Space Grotesk", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 24px 18px 56px;
+  }
+
+  .wrap { max-width: 1240px; margin: 0 auto; }
+
+  .hero {
+    border-top: 3px solid #121212;
+    border-bottom: 1.5px solid #121212;
+    padding: 14px 0;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .hero h1 { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .leica-badge { width: 14px; height: 14px; border-radius: 50%; background: var(--leica-red); display: inline-block; }
+  .hero p { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+  .toolbar {
+    background: #F8F8F6;
+    border: 1.5px solid #121212;
+    padding: 12px 14px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .sliders { display: flex; flex-wrap: wrap; gap: 14px; flex: 1; min-width: 260px; }
+  .sl { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 125px; }
+  .sl label { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; }
+  .sl input { width: 100%; accent-color: var(--leica-red); cursor: pointer; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    border: 1.5px solid #121212;
+    background: #FFF;
+    color: #121212;
+    padding: 6px 11px;
+    font-family: "IBM Plex Mono", "PingFang SC", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover, .btn.active { background: #121212; color: #FFF; }
+  .btn.red { border-color: var(--leica-red); color: var(--leica-red); }
+  .btn.red:hover, .btn.red.active { background: var(--leica-red); color: #FFF; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    gap: 28px 22px;
+    align-items: start;
+  }
+  body.z2 .grid {
+    grid-template-columns: repeat(auto-fit, minmax(515px, 1fr));
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bezel {
+    background: #1A1A1A;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+  }
+
+  .vp {
+    width: calc(240px * var(--scale));
+    height: calc(240px * var(--scale));
+    overflow: hidden;
+    background: #FFF;
+  }
+
+  .lcd {
+    width: 240px;
+    height: 240px;
+    transform: scale(var(--scale));
+    transform-origin: top left;
+    background: var(--leica-bg);
+    color: var(--leica-ink);
+    border: 2px solid var(--leica-ink);
+    font-family: "IBM Plex Mono", monospace;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .f-num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+  .f-mono { font-family: "IBM Plex Mono", monospace; }
+
+  .meta {
+    width: calc(240px * var(--scale) + 24px);
+    max-width: 100%;
+    border-top: 2px solid #121212;
+    padding-top: 8px;
+  }
+  .meta-tag { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 700; color: var(--leica-red); letter-spacing: 0.06em; }
+  .meta h2 { font-size: 15.5px; font-weight: 700; margin: 2px 0 4px; }
+  .meta p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .size-table {
+    margin-top: 8px;
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    background: #F8F8F6;
+  }
+  .size-table td {
+    border: 1px solid #C8C8C2;
+    padding: 3px 6px;
+  }
+  .size-table td:last-child { font-weight: 700; text-align: right; color: #121212; }
+
+  .dot-leica {
+    display: inline-block;
+    border-radius: 50%;
+    background: var(--leica-red);
+    flex-shrink: 0;
+  }
+
+  /* 公共报警反色样式 */
+  .cell-alarm {
+    background: var(--leica-red) !important;
+    color: #FFFFFF !important;
+  }
+  .cell-alarm .sub-muted {
+    color: #FFD6DA !important;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1><span class="leica-badge"></span>#03 Leica Silver Red · 1.54" 240×240 非线性梯级放大方案</h1>
+      <p>原则：原字越小的元素放大倍率越高（7~9px 放大 +50%~70% 至 12~14px；24px 放大 +35% 至 32~36px；54px 适度放大至 64~70px），彻底消除 1.54 寸屏上的“蚂蚁字”</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="sliders">
+      <div class="sl"><label><span>TEMP (&gt;35° ALARM)</span><span id="vT">24.6°C</span></label><input type="range" id="rT" min="0" max="45" step="0.1" value="24.6"></div>
+      <div class="sl"><label><span>HUMI (&gt;80% ALARM)</span><span id="vH">55.4%</span></label><input type="range" id="rH" min="15" max="95" step="0.1" value="55.4"></div>
+      <div class="sl"><label><span>LUX (&gt;2000 ALARM)</span><span id="vL">428 lx</span></label><input type="range" id="rL" min="0" max="3200" step="1" value="428"></div>
+      <div class="sl"><label><span>PRES (hPa)</span><span id="vP">1012.4</span></label><input type="range" id="rP" min="970" max="1038" step="0.1" value="1012.4"></div>
+    </div>
+    <div class="actions">
+      <button class="btn active" id="b1x">1× 原生 240×240</button>
+      <button class="btn" id="b2x">2× 放大检视</button>
+      <button class="btn red" id="bAlarm">🚨 报警态</button>
+      <button class="btn" id="bReset">↺ 正常态</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 对照组：原版 #03 -->
+    <div class="col">
+      <div class="bezel"><div class="vp"><div class="lcd" id="lcd-orig"></div></div></div>
+      <div class="meta">
+        <span class="meta-tag">BASELINE · 原始 #03（对照）</span>
+        <h2>放大前基线（仅作对比）</h2>
+        <p>标签 8px、标尺文字 7px、底栏 8.5px，在 1.54 寸实体屏上偏小费眼。</p>
+        <table class="size-table">
+          <tr><td>主温度 / 次数值</td><td>54px / 24px</td></tr>
+          <tr><td>顶栏 / 最小标签</td><td>9px / 7~8px</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- V1：全信息梯级放大 -->
+    <div class="col">
+      <div class="bezel"><div class="vp"><div class="lcd" id="lcd-v1"></div></div></div>
+      <div class="meta">
+        <span class="meta-tag">V1 · FULL-INFO SCALED</span>
+        <h2>V1 · 保全信息梯级放大版</h2>
+        <p>保留原始结构与露点/海拔底栏，移除标尺 7px 蚂蚁字（改用红顶格示警），全屏最小字抬升至 <strong>11~12px</strong>，次数值放大至 <strong>30px</strong>。</p>
+        <table class="size-table">
+          <tr><td>主温度 / 次数值</td><td>62px / 30px (+25%)</td></tr>
+          <tr><td>顶栏 / 最小标签</td><td>12px / 11px (+45%)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- V2：去底栏极清大字版（推荐） -->
+    <div class="col">
+      <div class="bezel"><div class="vp"><div class="lcd" id="lcd-v2"></div></div></div>
+      <div class="meta">
+        <span class="meta-tag">V2 · CRISP LARGE (强烈推荐)</span>
+        <h2>V2 · 极清大字版（保留 #03 原味）</h2>
+        <p>舍弃底栏小字并将 <code>DEW</code> 与 <code>TX</code> 融入顶栏，释放 26px 纵向空间：主温度 <strong>70px</strong>，湿度/光照/气压放大至 <strong>32~36px</strong>，最小字 <strong>12~13px</strong>，1.54 寸半米外轻松读清。</p>
+        <table class="size-table">
+          <tr><td>主温度 / 次数值</td><td>70px / 32~36px (+45%)</td></tr>
+          <tr><td>顶栏 / 最小标签</td><td>13px / 12px (+55%)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- V3：超大远距 1+2+1 重构版 -->
+    <div class="col">
+      <div class="bezel"><div class="vp"><div class="lcd" id="lcd-v3"></div></div></div>
+      <div class="meta">
+        <span class="meta-tag">V3 · ULTRA-LEGIBLE 1+2+1</span>
+        <h2>V3 · 超大远距版（无窄列挤压）</h2>
+        <p>为解决 4 位数气压 <code>1012</code> 在三列窄格里受限的问题，改用 <strong>上主温 + 中两列(湿/光) + 底通栏(气压+海拔)</strong>，四项数值全部达到 <strong>30~66px</strong>，最小标签 <strong>13px</strong>！</p>
+        <table class="size-table">
+          <tr><td>主温度 / 次数值</td><td>66px / 30~38px (+55%)</td></tr>
+          <tr><td>顶栏 / 最小标签</td><td>14px / 13px (+65%)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const st = { temp: 24.6, humi: 55.4, lux: 428, pres: 1012.4 };
+  const TH = { temp: 35.0, humi: 80.0, lux: 2000 };
+  const $ = id => document.getElementById(id);
+
+  function calcDew(t, rh) {
+    const a = 17.625, b = 243.04;
+    const g = Math.log(Math.max(rh, 1)/100) + (a*t)/(b+t);
+    return Math.round((b*g)/(a-g));
+  }
+  function calcAlt(p) {
+    const m = Math.round(44330 * (1 - Math.pow(p/1013.25, 1/5.255)));
+    return (m >= 0 ? '+' : '') + m + 'm';
+  }
+
+  function makeSteps(count, active, isAlarm, hPx, gapPx, topRedCount) {
+    let html = '';
+    for (let i = count; i >= 1; i--) {
+      const isHotZone = i > count - topRedCount;
+      let col = '#D2D2CC';
+      if (i <= active) col = (isHotZone || isAlarm) ? '#E11D2E' : '#121212';
+      else if (isHotZone) col = '#F0C7CB'; // 预警区淡淡的浅红底刻度
+      html += `<div style="height:${hPx}px;width:100%;background:${col};"></div>`;
+    }
+    return `<div style="display:flex;flex-direction:column;gap:${gapPx}px;width:100%;">${html}</div>`;
+  }
+
+  function render() {
+    const { temp, humi, lux, pres } = st;
+    const aT = temp > TH.temp, aH = humi > TH.humi, aL = lux > TH.lux;
+    const alarm = aT || aH || aL;
+    const tStr = temp.toFixed(1), hInt = Math.round(humi), lInt = Math.round(lux), pInt = Math.round(pres), p1 = pres.toFixed(1);
+    const dew = calcDew(temp, humi), alt = calcAlt(pres);
+    const luxTag = aL ? 'HIGH' : (lux < 50 ? 'DARK' : (lux < 300 ? 'DIM' : (lux < 1000 ? 'INDOOR' : 'BRIGHT')));
+    const status = alarm ? 'ALARM!' : (temp > 30 ? 'WARM' : (temp < 15 ? 'COOL' : (humi > 70 ? 'HUMID' : (humi < 30 ? 'DRY' : 'COMFORT'))));
+    const red = '#E11D2E', ink = '#121212', muted = '#585854', panel = '#E6E6E2';
+
+    $('vT').textContent = `${tStr}°C`;
+    $('vH').textContent = `${humi.toFixed(1)}%`;
+    $('vL').textContent = `${lInt} lx`;
+    $('vP').textContent = p1;
+
+    // ===== 0. 原始 #03（基线对照）=====
+    const act10 = Math.max(1, Math.min(10, Math.round((temp/45)*10)));
+    $('lcd-orig').innerHTML = `
+      <div style="height:24px;border-bottom:1.5px solid ${ink};padding:0 7px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:700;">
+        <span>ENV·03</span>
+        <span style="background:${alarm?red:ink};color:#FFF;padding:1px 5px;letter-spacing:.08em;">${status}</span>
+      </div>
+      <div style="height:118px;border-bottom:1.5px solid ${ink};display:flex;">
+        <div style="flex:1;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:8.5px;font-weight:700;color:${muted};">TEMP / °C</span>
+          <div class="f-num" style="font-size:54px;font-weight:700;line-height:.88;display:flex;align-items:flex-start;color:${aT?red:ink};">${tStr}<span style="font-size:22px;color:${red};margin-left:2px;">°</span></div>
+        </div>
+        <div style="width:44px;border-left:1px solid ${ink};background:${panel};padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+          <span style="font-size:7px;font-weight:700;color:${red};">35°</span>
+          ${makeSteps(10, act10, aT, 6, 2.5, 2)}
+          <span style="font-size:7px;font-weight:700;color:${muted};">0°</span>
+        </div>
+      </div>
+      <div style="height:70px;border-bottom:1.5px solid ${ink};display:grid;grid-template-columns:1fr 1fr 1.15fr;">
+        <div class="${aH?'cell-alarm':''}" style="padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:8px;font-weight:700;color:${muted};">HUMI</span>
+          <span class="f-num" style="font-size:24px;font-weight:700;line-height:.95;">${hInt}</span>
+          <span class="sub-muted" style="font-size:8px;color:${muted};">%RH</span>
+        </div>
+        <div class="${aL?'cell-alarm':''}" style="padding:5px 6px;border-left:1px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:8px;font-weight:700;color:${muted};">LUX</span>
+          <span class="f-num" style="font-size:24px;font-weight:700;line-height:.95;">${lInt}</span>
+          <span class="sub-muted" style="font-size:8px;color:${muted};">${luxTag}</span>
+        </div>
+        <div style="padding:5px 6px;border-left:1px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:8px;font-weight:700;color:${muted};">PRES</span>
+          <span class="f-num" style="font-size:24px;font-weight:700;line-height:.95;">${pInt}</span>
+          <span style="font-size:8px;color:${muted};">hPa</span>
+        </div>
+      </div>
+      <div style="height:24px;padding:0 7px;background:${panel};display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:600;color:${muted};">
+        <span>DEW ${dew}° · ${alt}</span><span style="color:${red};font-weight:700;">■ TX</span>
+      </div>`;
+
+    // ===== V1：保全信息梯级放大（28 + 108 + 74 + 26 = 236）=====
+    const act8 = Math.max(1, Math.min(8, Math.round((temp/45)*8)));
+    $('lcd-v1').innerHTML = `
+      <div style="height:28px;border-bottom:1.5px solid ${ink};padding:0 7px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;">
+        <span style="display:flex;align-items:center;gap:5px;"><span class="dot-leica" style="width:8px;height:8px;"></span>ENV·03</span>
+        <span style="background:${alarm?red:ink};color:#FFF;padding:1px 6px;font-size:11px;letter-spacing:.06em;">${status}</span>
+      </div>
+      <div style="height:108px;border-bottom:1.5px solid ${ink};display:flex;">
+        <div style="flex:1;padding:6px 8px 4px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:700;color:${muted};letter-spacing:.04em;">TEMP °C</span>
+          <div class="f-num" style="font-size:64px;font-weight:700;line-height:.84;display:flex;align-items:flex-start;color:${aT?red:ink};">${tStr}<span style="font-size:26px;color:${red};margin-left:2px;">°</span></div>
+        </div>
+        <div style="width:36px;border-left:1.5px solid ${ink};background:${panel};padding:7px 6px;display:flex;align-items:center;">
+          ${makeSteps(8, act8, aT, 9, 3, 2)}
+        </div>
+      </div>
+      <div style="height:74px;border-bottom:1.5px solid ${ink};display:grid;grid-template-columns:1fr 1fr 1.22fr;">
+        <div class="${aH?'cell-alarm':''}" style="padding:5px 5px 4px 6px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:11px;font-weight:700;color:${muted};line-height:1;">HUMI</span>
+          <span class="f-num" style="font-size:32px;font-weight:700;line-height:.9;">${hInt}</span>
+          <span class="sub-muted" style="font-size:11px;font-weight:600;color:${muted};line-height:1;">%</span>
+        </div>
+        <div class="${aL?'cell-alarm':''}" style="padding:5px 5px 4px 6px;border-left:1.5px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:11px;font-weight:700;color:${muted};line-height:1;">LUX</span>
+          <span class="f-num" style="font-size:30px;font-weight:700;line-height:.9;">${lInt}</span>
+          <span class="sub-muted" style="font-size:11px;font-weight:600;color:${muted};line-height:1;">lx</span>
+        </div>
+        <div style="padding:5px 5px 4px 6px;border-left:1.5px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:11px;font-weight:700;color:${muted};line-height:1;">PRES</span>
+          <span class="f-num" style="font-size:29px;font-weight:700;line-height:.9;">${pInt}</span>
+          <span style="font-size:11px;font-weight:600;color:${muted};line-height:1;">hPa</span>
+        </div>
+      </div>
+      <div style="height:26px;padding:0 7px;background:${panel};display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:${muted};">
+        <span>DEW ${dew}° ${alt}</span><span style="color:${red};">■ TX</span>
+      </div>`;
+
+    // ===== V2：极清大字版（推荐！32 + 116 + 88 = 236）=====
+    const act7 = Math.max(1, Math.min(7, Math.round((temp/45)*7)));
+    $('lcd-v2').innerHTML = `
+      <div style="height:32px;border-bottom:2px solid ${ink};padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:${alarm?red:panel};color:${alarm?'#FFF':ink};">
+        <span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.05em;">
+          <span class="dot-leica" style="width:9px;height:9px;background:${alarm?'#FFF':red};"></span>${status}
+        </span>
+        <span style="font-size:12px;font-weight:700;color:${alarm?'#FFE2E5':muted};">DEW ${dew}°</span>
+      </div>
+      <div style="height:116px;border-bottom:2px solid ${ink};display:flex;">
+        <div style="flex:1;padding:7px 9px 5px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:13px;font-weight:700;color:${muted};letter-spacing:.04em;">TEMP °C</span>
+          <div class="f-num" style="font-size:70px;font-weight:700;line-height:.82;display:flex;align-items:flex-start;color:${aT?red:ink};">${tStr}<span style="font-size:28px;color:${red};margin-left:2px;">°</span></div>
+        </div>
+        <div style="width:36px;border-left:1.5px solid ${ink};background:${panel};padding:8px 6px;display:flex;align-items:center;">
+          ${makeSteps(7, act7, aT, 11, 3.5, 2)}
+        </div>
+      </div>
+      <div style="height:88px;display:grid;grid-template-columns:0.95fr 1.05fr 1.25fr;">
+        <div class="${aH?'cell-alarm':''}" style="padding:7px 5px 6px 7px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:12.5px;font-weight:700;color:${muted};line-height:1;">HUMI</span>
+          <span class="f-num" style="font-size:36px;font-weight:700;line-height:.88;">${hInt}</span>
+          <span class="sub-muted" style="font-size:12px;font-weight:700;color:${muted};line-height:1;">%RH</span>
+        </div>
+        <div class="${aL?'cell-alarm':''}" style="padding:7px 5px 6px 7px;border-left:1.5px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:12.5px;font-weight:700;color:${muted};line-height:1;">LUX</span>
+          <span class="f-num" style="font-size:34px;font-weight:700;line-height:.88;">${lInt}</span>
+          <span class="sub-muted" style="font-size:12px;font-weight:700;color:${muted};line-height:1;">lx</span>
+        </div>
+        <div style="padding:7px 5px 6px 7px;border-left:1.5px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:12.5px;font-weight:700;color:${muted};line-height:1;">PRES</span>
+          <span class="f-num" style="font-size:32px;font-weight:700;line-height:.88;">${pInt}</span>
+          <span style="font-size:12px;font-weight:700;color:${muted};line-height:1;">hPa</span>
+        </div>
+      </div>`;
+
+    // ===== V3：超大远距 1+2+1 重构版（30 + 100 + 66 + 40 = 236）=====
+    const act6 = Math.max(1, Math.min(6, Math.round((temp/45)*6)));
+    $('lcd-v3').innerHTML = `
+      <div style="height:30px;border-bottom:2px solid ${ink};padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:${alarm?red:panel};color:${alarm?'#FFF':ink};">
+        <span style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;letter-spacing:.05em;">
+          <span class="dot-leica" style="width:9px;height:9px;background:${alarm?'#FFF':red};"></span>${status}
+        </span>
+        <span style="font-size:12.5px;font-weight:700;color:${alarm?'#FFE2E5':red};">■ TX</span>
+      </div>
+      <div style="height:100px;border-bottom:2px solid ${ink};display:flex;">
+        <div style="flex:1;padding:5px 9px 4px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span style="font-size:13px;font-weight:700;color:${muted};">TEMP °C</span>
+          <div class="f-num" style="font-size:66px;font-weight:700;line-height:.82;display:flex;align-items:flex-start;color:${aT?red:ink};">${tStr}<span style="font-size:26px;color:${red};margin-left:2px;">°</span></div>
+        </div>
+        <div style="width:38px;border-left:1.5px solid ${ink};background:${panel};padding:7px 7px;display:flex;align-items:center;">
+          ${makeSteps(6, act6, aT, 11, 3.5, 2)}
+        </div>
+      </div>
+      <div style="height:66px;border-bottom:2px solid ${ink};display:grid;grid-template-columns:1fr 1fr;">
+        <div class="${aH?'cell-alarm':''}" style="padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:13px;font-weight:700;color:${muted};line-height:1;">HUMI %</span>
+          <span class="f-num" style="font-size:38px;font-weight:700;line-height:.88;">${hInt}<span style="font-size:20px;margin-left:1px;">%</span></span>
+        </div>
+        <div class="${aL?'cell-alarm':''}" style="padding:5px 8px;border-left:1.5px solid ${ink};display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="sub-muted" style="font-size:13px;font-weight:700;color:${muted};line-height:1;">LUX</span>
+          <span class="f-num" style="font-size:38px;font-weight:700;line-height:.88;">${lInt}</span>
+        </div>
+      </div>
+      <div style="height:40px;padding:0 8px;background:${panel};display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;font-weight:700;color:${muted};">PRES</span>
+        <span class="f-num" style="font-size:31px;font-weight:700;line-height:1;color:${ink};">${p1}<span class="f-mono" style="font-size:12px;color:${muted};margin-left:3px;">hPa</span></span>
+        <span style="font-size:13px;font-weight:700;color:${red};">${alt}</span>
+      </div>`;
+  }
+
+  [['rT','temp'],['rH','humi'],['rL','lux'],['rP','pres']].forEach(([id,k]) => {
+    $(id).addEventListener('input', e => { st[k] = parseFloat(e.target.value); render(); });
+  });
+  $('b1x').addEventListener('click', () => {
+    document.documentElement.style.setProperty('--scale', '1');
+    document.body.classList.remove('z2');
+    $('b1x').classList.add('active'); $('b2x').classList.remove('active');
+  });
+  $('b2x').addEventListener('click', () => {
+    document.documentElement.style.setProperty('--scale', '2');
+    document.body.classList.add('z2');
+    $('b2x').classList.add('active'); $('b1x').classList.remove('active');
+  });
+  $('bAlarm').addEventListener('click', () => {
+    st.temp = 38.2; st.humi = 84.5; st.lux = 2480;
+    $('rT').value = st.temp; $('rH').value = st.humi; $('rL').value = st.lux;
+    render();
+  });
+  $('bReset').addEventListener('click', () => {
+    st.temp = 24.6; st.humi = 55.4; st.lux = 428; st.pres = 1012.4;
+    $('rT').value = st.temp; $('rH').value = st.humi; $('rL').value = st.lux; $('rP').value = st.pres;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

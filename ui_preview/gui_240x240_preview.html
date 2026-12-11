@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>240×240 全英文极简高级 GUI 预览（多套设计字体）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-page: #0a0f1c;
+    --bg-panel: #141d2e;
+    --border-panel: #25334a;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --scale: 1;
+
+    /* 默认字体方案 1：瑞士精密仪器风 */
+    --font-num: "Barlow Condensed", "DIN Alternate", "Bahnschrift", "Arial Narrow", sans-serif;
+    --font-label: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Consolas", ui-monospace, monospace;
+    --num-size: 32px;
+    --num-dec-size: 18px;
+    --num-pres-size: 27px;
+    --num-track: -0.02em;
+  }
+
+  /* 字体方案 2：硬核切角工业风 */
+  body.theme-tech {
+    --font-num: "Chakra Petch", "Bahnschrift", "Consolas", sans-serif;
+    --font-label: "Chakra Petch", "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "Consolas", monospace;
+    --num-size: 28px;
+    --num-dec-size: 16px;
+    --num-pres-size: 22px;
+    --num-track: -0.03em;
+  }
+
+  /* 字体方案 3：现代包豪斯极简风 */
+  body.theme-minimal {
+    --font-num: "Outfit", "SF Pro Display", "Segoe UI", sans-serif;
+    --font-label: "Outfit", "Segoe UI", sans-serif;
+    --font-mono: "Space Mono", "Consolas", monospace;
+    --num-size: 27px;
+    --num-dec-size: 16px;
+    --num-pres-size: 22px;
+    --num-track: -0.03em;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(circle at 20% 0%, #172554 0%, #0a0f1c 55%, #020617 100%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 40px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    max-width: 820px;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .workspace {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 960px;
+    width: 100%;
+  }
+
+  /* ===== 1.54寸 屏幕物理框 ===== */
+  .hardware-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .bezel {
+    background: linear-gradient(155deg, #1b2332, #0a0e16);
+    border: 2px solid #2e3b52;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bezel-meta {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: #64748b;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+
+  .screen-wrapper {
+    width: calc(240px * var(--scale));
+    height: calc(240px * var(--scale));
+    border: 2px solid #020617;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 0 0 1px #1e293b;
+  }
+
+  .lcd-screen {
+    width: 240px;
+    height: 240px;
+    transform: scale(var(--scale));
+    transform-origin: top left;
+    background: #060911;
+    color: #F8FAFC;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .scale-bar {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-panel);
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border-panel);
+  }
+
+  .scale-bar button {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .scale-bar button.active {
+    background: #0284c7;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* =========================================================
+     严格 240×240 全英文极简 HUD（纯 ASCII 字库友好）
+     顶栏 30px + 主区 210px (8px内边距 + 2x2卡片 108x93 + 8px间距) = 240px
+     ========================================================= */
+
+  .lcd-topbar {
+    width: 240px;
+    height: 30px;
+    background: #0D131F;
+    border-bottom: 1px solid #1C2638;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+  }
+
+  .lcd-topbar.alarm {
+    background: #5B111E;
+    border-bottom-color: #EF4444;
+  }
+
+  .top-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #34D399;
+    text-transform: uppercase;
+  }
+
+  .lcd-topbar.alarm .top-status {
+    color: #FEE2E2;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: #94A3B8;
+    letter-spacing: 0.02em;
+  }
+
+  .lcd-topbar.alarm .top-right {
+    color: #FECACA;
+  }
+
+  .tx-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tx-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #334155;
+    transition: background 0.12s;
+  }
+
+  .tx-dot.active {
+    background: #38BDF8;
+    box-shadow: 0 0 6px #38BDF8;
+  }
+
+  /* 2×2 卡片网格 240×210 */
+  .lcd-grid {
+    width: 240px;
+    height: 210px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: 108px 108px;
+    grid-template-rows: 93px 93px;
+    gap: 8px;
+  }
+
+  .card {
+    background: #101724;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    padding: 9px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .card.alarm {
+    background: #311018;
+    border-color: #EF4444;
+  }
+
+  /* 顶部：全大写英文标签 + 简短英文状态 */
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #94A3B8;
+  }
+
+  .card-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .card.alarm .card-dot {
+    background: #EF4444;
+  }
+
+  .card-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--c);
+    opacity: 0.92;
+  }
+
+  .card.alarm .card-sub {
+    color: #FCA5A5;
+  }
+
+  /* 中部：富有设计感的大号主数字 */
+  .card-value {
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+    line-height: 0.95;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .val-int {
+    font-family: var(--font-num);
+    font-size: var(--num-size);
+    font-weight: 700;
+    letter-spacing: var(--num-track);
+    color: #F8FAFC;
+  }
+
+  .val-int.pres {
+    font-size: var(--num-pres-size);
+  }
+
+  .val-dec {
+    font-family: var(--font-num);
+    font-size: var(--num-dec-size);
+    font-weight: 600;
+    color: #94A3B8;
+  }
+
+  .val-unit {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748B;
+    margin-left: 3px;
+  }
+
+  .val-unit.small {
+    font-size: 8.5px;
+    margin-left: 2px;
+  }
+
+  .card.alarm .val-unit,
+  .card.alarm .val-dec {
+    color: #FCA5A5;
+  }
+
+  /* 底部：4px 极简进度条 */
+  .bar-track {
+    width: 100%;
+    height: 4px;
+    background: #1C2638;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--c);
+    border-radius: 2px;
+    transition: width 0.2s;
+  }
+
+  .card.alarm .bar-fill {
+    background: #EF4444;
+  }
+
+  .bar-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #FFFFFF;
+    opacity: 0.8;
+  }
+
+  /* ===== 右侧调试与字体方案面板 ===== */
+  .control-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-panel);
+    border-radius: 14px;
+    padding: 18px 20px;
+    width: 375px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+
+  .font-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .font-card {
+    background: #0b1120;
+    border: 1px solid #25334a;
+    border-radius: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    text-align: left;
+    color: #cbd5e1;
+    transition: all 0.15s;
+  }
+
+  .font-card:hover { border-color: #38bdf8; }
+  .font-card.active {
+    background: #0c3152;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+
+  .font-card strong {
+    display: block;
+    font-size: 12.5px;
+    margin-bottom: 2px;
+  }
+
+  .font-card span {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    font-family: ui-monospace, monospace;
+  }
+
+  .font-card.active span { color: #bae6fd; }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .slider-label code {
+    color: #38bdf8;
+    font-family: ui-monospace, monospace;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn:hover { border-color: #38bdf8; }
+  .btn.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .btn.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+
+  .info-box {
+    background: #0b1120;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.58;
+  }
+
+  .info-box strong { color: #e2e8f0; }
+  .info-box code { color: #38bdf8; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>1.54" 240×240 全英文极简 GUI · 三套设计字体对比预览</h1>
+  <p>纯 ASCII 字库方案（省去庞大中文字库，Flash 占用 &lt; 8 KB）· 全部选用开源可商用的现代工业字体</p>
+</header>
+
+<div class="workspace">
+  <!-- 左侧：严格 240x240 极简屏 -->
+  <div class="hardware-stage">
+    <div class="bezel">
+      <div class="bezel-meta">
+        <span>1.54" 240×240</span>
+        <span id="bezelTheme">SWISS INSTRUMENT</span>
+      </div>
+
+      <div class="screen-wrapper">
+        <div class="lcd-screen">
+          <!-- 顶部极简状态栏 (240×30) -->
+          <div class="lcd-topbar" id="topbar">
+            <div class="top-status" id="topStatus">
+              <span class="status-dot"></span>
+              <span id="statusText">COMFORT</span>
+            </div>
+            <div class="top-right">
+              <span id="topExtra">DEW 15°</span>
+              <span class="tx-indicator">
+                <span class="tx-dot" id="txDot"></span>TX
+              </span>
+            </div>
+          </div>
+
+          <!-- 2×2 大字号主卡片 (240×210) -->
+          <div class="lcd-grid">
+            <!-- TEMP -->
+            <div class="card" id="cardTemp" style="--c:#38BDF8">
+              <div class="card-head">
+                <span class="card-title"><span class="card-dot"></span>TEMP</span>
+                <span class="card-sub" id="subTemp">OK</span>
+              </div>
+              <div class="card-value">
+                <span class="val-int" id="tInt">24</span><span class="val-dec" id="tDec">.6</span><span class="val-unit">°C</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barTemp" style="width:55%"></div>
+                <div class="bar-tick" style="left:75%"></div>
+              </div>
+            </div>
+
+            <!-- HUMI -->
+            <div class="card" id="cardHumi" style="--c:#818CF8">
+              <div class="card-head">
+                <span class="card-title"><span class="card-dot"></span>HUMI</span>
+                <span class="card-sub" id="subHumi">OK</span>
+              </div>
+              <div class="card-value">
+                <span class="val-int" id="hInt">55</span><span class="val-dec" id="hDec">.4</span><span class="val-unit">%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barHumi" style="width:55%"></div>
+                <div class="bar-tick" style="left:80%"></div>
+              </div>
+            </div>
+
+            <!-- LUX -->
+            <div class="card" id="cardLux" style="--c:#FBBF24">
+              <div class="card-head">
+                <span class="card-title"><span class="card-dot"></span>LUX</span>
+                <span class="card-sub" id="subLux">INDOOR</span>
+              </div>
+              <div class="card-value">
+                <span class="val-int" id="lInt">428</span><span class="val-unit">lx</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barLux" style="width:30%"></div>
+                <div class="bar-tick" style="left:78%"></div>
+              </div>
+            </div>
+
+            <!-- PRES -->
+            <div class="card" id="cardPres" style="--c:#34D399">
+              <div class="card-head">
+                <span class="card-title"><span class="card-dot"></span>PRES</span>
+                <span class="card-sub" id="subPres">+7m</span>
+              </div>
+              <div class="card-value">
+                <span class="val-int pres" id="pInt">1012</span><span class="val-dec" id="pDec">.4</span><span class="val-unit small">hPa</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barPres" style="width:62%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scale-bar">
+      <button data-scale="1" class="active">1× 原生 240×240</button>
+      <button data-scale="2">2× 放大检视</button>
+    </div>
+  </div>
+
+  <!-- 右侧：字体方案切换 & 环境数值调试 -->
+  <div class="control-panel">
+    <div>
+      <div class="panel-title">1. 选择设计字体组合（点击实时切换）</div>
+      <div class="font-grid" id="fontGrid">
+        <button class="font-card active" data-theme="" data-label="SWISS INSTRUMENT">
+          <strong>方案 A · 瑞士精密仪器风（推荐）</strong>
+          <span>数字: Barlow Condensed Bold · 标题: Space Grotesk · 单位: JetBrains Mono</span>
+        </button>
+        <button class="font-card" data-theme="theme-tech" data-label="CYBER INDUSTRIAL">
+          <strong>方案 B · 硬核切角工业风</strong>
+          <span>数字/标题: Chakra Petch Bold · 单位: JetBrains Mono</span>
+        </button>
+        <button class="font-card" data-theme="theme-minimal" data-label="MODERN BAUHAUS">
+          <strong>方案 C · 现代包豪斯极简风</strong>
+          <span>数字/标题: Outfit Bold · 单位: Space Mono</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">2. 模拟环境数值</div>
+      <div class="slider-group">
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>TEMP (Limit 35.0°C)</span>
+            <code id="lblTemp">24.6 °C</code>
+          </div>
+          <input type="range" id="rngTemp" min="-5" max="48" step="0.1" value="24.6">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>HUMI (Limit 80.0%)</span>
+            <code id="lblHumi">55.4 %</code>
+          </div>
+          <input type="range" id="rngHumi" min="15" max="96" step="0.1" value="55.4">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>LUX (Limit 2000 lx)</span>
+            <code id="lblLux">428 lx</code>
+          </div>
+          <input type="range" id="rngLux" min="0" max="3500" step="1" value="428">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>PRES (Altitude Calc)</span>
+            <code id="lblPres">1012.4 hPa</code>
+          </div>
+          <input type="range" id="rngPres" min="965" max="1040" step="0.1" value="1012.4">
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" id="btnAuto">⏸ 暂停波动</button>
+      <button class="btn danger" id="btnAlarm">🚨 报警态</button>
+      <button class="btn" id="btnReset">↺ 恢复</button>
+    </div>
+
+    <div class="info-box">
+      <strong>STM32 极小字库打包策略（总计 &lt; 8 KB Flash）：</strong><br>
+      • <strong>大数字字体（32px）</strong>：只取 <code>0-9 . -</code> 共 12 个字模 → 仅约 <strong>1.5 KB</strong>。<br>
+      • <strong>小数/副数字（18px）</strong>：只取 <code>0-9 .</code> 共 11 个字模 → 仅约 <strong>0.6 KB</strong>。<br>
+      • <strong>标签与单位（12px）</strong>：仅取标准 ASCII（<code>A-Z a-z 0-9 +-%.°</code>）→ 约 <strong>2~3 KB</strong>。<br>
+      全部使用 <code>Google Fonts (SIL OFL)</code> 开源字体，可用 <code>LVGL Font Converter</code> 或取模工具一键转 C 数组。
+    </div>
+  </div>
+</div>
+
+<script>
+  const st = {
+    temp: 24.6, humi: 55.4, lux: 428, pres: 1012.4,
+    thresh: { temp: 35.0, humi: 80.0, lux: 2000 },
+    auto: true
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function calcDew(t, rh) {
+    const a = 17.625, b = 243.04;
+    const g = Math.log(Math.max(rh, 1) / 100) + (a * t) / (b + t);
+    return (b * g) / (a - g);
+  }
+
+  function calcAlt(p) {
+    return 44330 * (1 - Math.pow(p / 1013.25, 1 / 5.255));
+  }
+
+  function splitNum(val) {
+    const [i, d] = val.toFixed(1).split('.');
+    return [i, '.' + d];
+  }
+
+  function render() {
+    const { temp, humi, lux, pres, thresh } = st;
+    const aT = temp > thresh.temp;
+    const aH = humi > thresh.humi;
+    const aL = lux > thresh.lux;
+    const anyAlarm = aT || aH || aL;
+
+    const [tI, tD] = splitNum(temp);
+    const [hI, hD] = splitNum(humi);
+    const [pI, pD] = splitNum(pres);
+
+    $('tInt').textContent = tI; $('tDec').textContent = tD;
+    $('hInt').textContent = hI; $('hDec').textContent = hD;
+    $('lInt').textContent = Math.round(lux);
+    $('pInt').textContent = pI; $('pDec').textContent = pD;
+
+    $('cardTemp').classList.toggle('alarm', aT);
+    $('cardHumi').classList.toggle('alarm', aH);
+    $('cardLux').classList.toggle('alarm', aL);
+
+    $('subTemp').textContent = aT ? 'HIGH' : (temp < 15 ? 'COLD' : 'OK');
+    $('subHumi').textContent = aH ? 'HIGH' : (humi < 30 ? 'DRY' : (humi > 70 ? 'WET' : 'OK'));
+    $('subLux').textContent  = aL ? 'HIGH' : (lux < 50 ? 'DARK' : (lux < 300 ? 'DIM' : (lux < 1000 ? 'INDOOR' : 'BRIGHT')));
+
+    const alt = calcAlt(pres);
+    $('subPres').textContent = `${alt >= 0 ? '+' : ''}${alt.toFixed(0)}m`;
+
+    $('barTemp').style.width = `${Math.max(0, Math.min(100, ((temp + 5) / 53) * 100))}%`;
+    $('barHumi').style.width = `${Math.max(0, Math.min(100, humi))}%`;
+    $('barLux').style.width  = `${Math.max(0, Math.min(100, (lux / 2600) * 100))}%`;
+    $('barPres').style.width = `${Math.max(0, Math.min(100, ((pres - 965) / 75) * 100))}%`;
+
+    const dew = calcDew(temp, humi);
+    $('topExtra').textContent = `DEW ${dew.toFixed(0)}°`;
+
+    const topbar = $('topbar');
+    topbar.classList.toggle('alarm', anyAlarm);
+    if (anyAlarm) {
+      const list = [];
+      if (aT) list.push('TEMP');
+      if (aH) list.push('HUMI');
+      if (aL) list.push('LUX');
+      $('statusText').textContent = `ALARM · ${list.join('/')}`;
+      $('topStatus').style.color = '#FEE2E2';
+    } else {
+      let msg = 'COMFORT', col = '#34D399';
+      if (temp > 30) { msg = 'WARM'; col = '#FBBF24'; }
+      else if (temp < 15) { msg = 'COOL'; col = '#38BDF8'; }
+      else if (humi > 70) { msg = 'HUMID'; col = '#818CF8'; }
+      else if (humi < 30) { msg = 'DRY AIR'; col = '#FBBF24'; }
+      $('statusText').textContent = msg;
+      $('topStatus').style.color = col;
+    }
+
+    $('lblTemp').textContent = `${temp.toFixed(1)} °C`;
+    $('lblHumi').textContent = `${humi.toFixed(1)} %`;
+    $('lblLux').textContent  = `${Math.round(lux)} lx`;
+    $('lblPres').textContent = `${pres.toFixed(1)} hPa`;
+  }
+
+  // 字体方案切换
+  document.querySelectorAll('#fontGrid .font-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.body.className = btn.dataset.theme;
+      $('bezelTheme').textContent = btn.dataset.label;
+      document.querySelectorAll('#fontGrid .font-card').forEach(x => x.classList.toggle('active', x === btn));
+    });
+  });
+
+  // 缩放切换
+  document.querySelectorAll('.scale-bar button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.documentElement.style.setProperty('--scale', b.dataset.scale);
+      document.querySelectorAll('.scale-bar button').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+
+  const bind = (id, key) => $(id).addEventListener('input', e => {
+    st[key] = parseFloat(e.target.value);
+    render();
+  });
+  bind('rngTemp', 'temp'); bind('rngHumi', 'humi'); bind('rngLux', 'lux'); bind('rngPres', 'pres');
+
+  $('btnAuto').addEventListener('click', () => {
+    st.auto = !st.auto;
+    $('btnAuto').textContent = st.auto ? '⏸ 暂停波动' : '▶ 开启波动';
+    $('btnAuto').classList.toggle('primary', st.auto);
+  });
+
+  $('btnAlarm').addEventListener('click', () => {
+    st.auto = false;
+    $('btnAuto').textContent = '▶ 开启波动';
+    $('btnAuto').classList.remove('primary');
+    st.temp = 37.6; st.humi = 82.4; st.lux = 428;
+    $('rngTemp').value = st.temp; $('rngHumi').value = st.humi; $('rngLux').value = st.lux;
+    render();
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    st.temp = 24.6; st.humi = 55.4; st.lux = 428; st.pres = 1012.4;
+    $('rngTemp').value = st.temp; $('rngHumi').value = st.humi;
+    $('rngLux').value = st.lux; $('rngPres').value = st.pres;
+    render();
+  });
+
+  setInterval(() => {
+    const dot = $('txDot');
+    dot.classList.add('active');
+    setTimeout(() => dot.classList.remove('active'), 220);
+
+    if (st.auto) {
+      st.temp = +(Math.max(5, Math.min(42, st.temp + (Math.random() - 0.5) * 0.25))).toFixed(1);
+      st.humi = +(Math.max(20, Math.min(90, st.humi + (Math.random() - 0.5) * 0.6))).toFixed(1);
+      st.lux  = Math.max(0, Math.min(3000, Math.round(st.lux + (Math.random() - 0.5) * 16)));
+      st.pres = +(Math.max(970, Math.min(1035, st.pres + (Math.random() - 0.5) * 0.12))).toFixed(1);
+      $('rngTemp').value = st.temp; $('rngHumi').value = st.humi;
+      $('rngLux').value = st.lux; $('rngPres').value = st.pres;
+      render();
+    }
+  }, 1500);
+
+  render();
+</script>
+</body>
+</html>

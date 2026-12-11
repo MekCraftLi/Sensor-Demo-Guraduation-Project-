@@ -1,0 +1,23 @@
+# Build & compiler outputs
+build/
+**/build/
+*.o
+*.d
+*.su
+*.elf
+*.hex
+*.bin
+*.map
+*.axf
+*.lst
+compile_commands.json
+
+# IDE / Editor / Cache
+.cache/
+.vscode/
+.idea/
+*.uvguix.*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
