@@ -1,7 +1,7 @@
 #include "drivers/st7789.hpp"
-#include "drivers/st7789_regs.hpp"
 #include "config/board_pins.hpp"
 #include "core/hal_io.hpp"
+#include "drivers/st7789_regs.hpp"
 
 namespace drv {
 

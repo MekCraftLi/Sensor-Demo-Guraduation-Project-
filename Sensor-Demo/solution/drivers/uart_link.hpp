@@ -1,11 +1,11 @@
 #pragma once
 
-#include <stdint.h>
-#include <stddef.h>
-#include "usart.h"
+#include "config/sys_params.hpp"
 #include "core/types.hpp"
 #include "core/utils.hpp"
-#include "config/sys_params.hpp"
+#include "usart.h"
+#include <stddef.h>
+#include <stdint.h>
 
 namespace drv {
 

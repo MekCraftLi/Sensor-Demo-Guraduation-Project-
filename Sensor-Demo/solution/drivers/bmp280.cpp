@@ -1,5 +1,58 @@
+/**
+ *******************************************************************************
+ * @file    bmp280.cpp
+ * @brief   简要描述
+ *******************************************************************************
+ * @attention
+ *
+ * none
+ *
+ *******************************************************************************
+ * @note
+ *
+ * none
+ *
+ *******************************************************************************
+ * @author  MekLi
+ * @date    2026/12/13
+ * @version 1.0
+ *******************************************************************************
+ */
+
+
+/* ------- define ----------------------------------------------------------------------------------------------------*/
+
+
+
+
+/* ------- include ---------------------------------------------------------------------------------------------------*/
+
 #include "drivers/bmp280.hpp"
 #include "core/hal_io.hpp"
+
+
+
+
+/* ------- class prototypes-------------------------------------------------------------------------------------------*/
+
+
+
+
+
+/* ------- macro -----------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+/* ------- variables -------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+/* ------- function implement ----------------------------------------------------------------------------------------*/
+
 
 namespace drv {
 
@@ -7,10 +60,8 @@ namespace {
 inline uint16_t leU16(const uint8_t* p) noexcept {
     return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8U);
 }
-inline int16_t leS16(const uint8_t* p) noexcept {
-    return static_cast<int16_t>(leU16(p));
-}
-}
+inline int16_t leS16(const uint8_t* p) noexcept { return static_cast<int16_t>(leU16(p)); }
+} // namespace
 
 bool Bmp280::softReset() noexcept {
     if (!bus_.writeReg(cfg_.addr7, bmp280::reg::kReset, bmp280::reg::kSoftReset)) {
@@ -21,8 +72,8 @@ bool Bmp280::softReset() noexcept {
 }
 
 bool Bmp280::init(const Config& cfg) noexcept {
-    cfg_    = cfg;
-    online_ = false;
+    cfg_       = cfg;
+    online_    = false;
 
     uint8_t id = 0U;
     if (!bus_.readRegs(cfg_.addr7, bmp280::reg::kId, &id, 1U) || id != bmp280::reg::kChipId) {
@@ -36,18 +87,18 @@ bool Bmp280::init(const Config& cfg) noexcept {
     if (!bus_.readRegs(cfg_.addr7, bmp280::reg::kCalibStart, raw, sizeof(raw))) {
         return false;
     }
-    calib_.dig_T1 = leU16(&raw[0]);
-    calib_.dig_T2 = leS16(&raw[2]);
-    calib_.dig_T3 = leS16(&raw[4]);
-    calib_.dig_P1 = leU16(&raw[6]);
-    calib_.dig_P2 = leS16(&raw[8]);
-    calib_.dig_P3 = leS16(&raw[10]);
-    calib_.dig_P4 = leS16(&raw[12]);
-    calib_.dig_P5 = leS16(&raw[14]);
-    calib_.dig_P6 = leS16(&raw[16]);
-    calib_.dig_P7 = leS16(&raw[18]);
-    calib_.dig_P8 = leS16(&raw[20]);
-    calib_.dig_P9 = leS16(&raw[22]);
+    calib_.dig_T1            = leU16(&raw[0]);
+    calib_.dig_T2            = leS16(&raw[2]);
+    calib_.dig_T3            = leS16(&raw[4]);
+    calib_.dig_P1            = leU16(&raw[6]);
+    calib_.dig_P2            = leS16(&raw[8]);
+    calib_.dig_P3            = leS16(&raw[10]);
+    calib_.dig_P4            = leS16(&raw[12]);
+    calib_.dig_P5            = leS16(&raw[14]);
+    calib_.dig_P6            = leS16(&raw[16]);
+    calib_.dig_P7            = leS16(&raw[18]);
+    calib_.dig_P8            = leS16(&raw[20]);
+    calib_.dig_P9            = leS16(&raw[22]);
 
     const uint8_t config_val = bmp280::reg::packConfig(cfg_.standby, cfg_.filter);
     const uint8_t ctrl_val   = bmp280::reg::packCtrlMeas(cfg_.osrs_t, cfg_.osrs_p, cfg_.mode);
@@ -65,11 +116,11 @@ bool Bmp280::init(const Config& cfg) noexcept {
 
 // Bosch 手册 3.12 节官方 32-bit 定点温度补偿（返回值 0.01 °C）
 int32_t Bmp280::compensateTempInt32(int32_t adc_T) noexcept {
-    const int32_t var1 = ((((adc_T >> 3) - (static_cast<int32_t>(calib_.dig_T1) << 1))) *
-                          static_cast<int32_t>(calib_.dig_T2)) >> 11;
+    const int32_t var1 =
+        ((((adc_T >> 3) - (static_cast<int32_t>(calib_.dig_T1) << 1))) * static_cast<int32_t>(calib_.dig_T2)) >> 11;
     const int32_t tmp  = ((adc_T >> 4) - static_cast<int32_t>(calib_.dig_T1));
     const int32_t var2 = (((tmp * tmp) >> 12) * static_cast<int32_t>(calib_.dig_T3)) >> 14;
-    t_fine_ = var1 + var2;
+    t_fine_            = var1 + var2;
     return (t_fine_ * 5 + 128) >> 8;
 }
 
@@ -77,44 +128,42 @@ int32_t Bmp280::compensateTempInt32(int32_t adc_T) noexcept {
 uint32_t Bmp280::compensatePressInt64(int32_t adc_P) const noexcept {
     int64_t var1 = static_cast<int64_t>(t_fine_) - 128000;
     int64_t var2 = var1 * var1 * static_cast<int64_t>(calib_.dig_P6);
-    var2 = var2 + ((var1 * static_cast<int64_t>(calib_.dig_P5)) << 17);
-    var2 = var2 + (static_cast<int64_t>(calib_.dig_P4) << 35);
-    var1 = ((var1 * var1 * static_cast<int64_t>(calib_.dig_P3)) >> 8) +
-           ((var1 * static_cast<int64_t>(calib_.dig_P2)) << 12);
-    var1 = (((static_cast<int64_t>(1) << 47) + var1) * static_cast<int64_t>(calib_.dig_P1)) >> 33;
+    var2         = var2 + ((var1 * static_cast<int64_t>(calib_.dig_P5)) << 17);
+    var2         = var2 + (static_cast<int64_t>(calib_.dig_P4) << 35);
+    var1         = ((var1 * var1 * static_cast<int64_t>(calib_.dig_P3)) >> 8) +
+                   ((var1 * static_cast<int64_t>(calib_.dig_P2)) << 12);
+    var1         = (((static_cast<int64_t>(1) << 47) + var1) * static_cast<int64_t>(calib_.dig_P1)) >> 33;
     if (var1 == 0) {
         return 0U;
     }
     int64_t p = 1048576 - adc_P;
-    p = (((p << 31) - var2) * 3125) / var1;
-    var1 = (static_cast<int64_t>(calib_.dig_P9) * (p >> 13) * (p >> 13)) >> 25;
-    var2 = (static_cast<int64_t>(calib_.dig_P8) * p) >> 19;
-    p = ((p + var1 + var2) >> 8) + (static_cast<int64_t>(calib_.dig_P7) << 4);
+    p         = (((p << 31) - var2) * 3125) / var1;
+    var1      = (static_cast<int64_t>(calib_.dig_P9) * (p >> 13) * (p >> 13)) >> 25;
+    var2      = (static_cast<int64_t>(calib_.dig_P8) * p) >> 19;
+    p         = ((p + var1 + var2) >> 8) + (static_cast<int64_t>(calib_.dig_P7) << 4);
     return static_cast<uint32_t>(p);
 }
 
 bool Bmp280::read(Reading& out) noexcept {
-    // 严格遵守手册 3.9 节：一次性突发读出 0xF7..0xFC 共 6 字节，防止高低字节跨帧错位
+    // 手册 3.9 节：一次性突发读出 0xF7..0xFC 共 6 字节，防止高低字节跨帧错位
     uint8_t buf[6]{};
     if (!bus_.readRegs(cfg_.addr7, bmp280::reg::kPressMsb, buf, sizeof(buf))) {
         online_ = false;
         return false;
     }
 
-    const int32_t adc_P = (static_cast<int32_t>(buf[0]) << 12) |
-                          (static_cast<int32_t>(buf[1]) << 4)  |
-                          (static_cast<int32_t>(buf[2]) >> 4);
-    const int32_t adc_T = (static_cast<int32_t>(buf[3]) << 12) |
-                          (static_cast<int32_t>(buf[4]) << 4)  |
-                          (static_cast<int32_t>(buf[5]) >> 4);
+    const int32_t adc_P   = (static_cast<int32_t>(buf[0]) << 12) | (static_cast<int32_t>(buf[1]) << 4) |
+                            (static_cast<int32_t>(buf[2]) >> 4);
+    const int32_t adc_T   = (static_cast<int32_t>(buf[3]) << 12) | (static_cast<int32_t>(buf[4]) << 4) |
+                            (static_cast<int32_t>(buf[5]) >> 4);
 
     // 必须先算温度更新 t_fine_，再算气压
-    const int32_t  t_x100 = compensateTempInt32(adc_T);
+    const int32_t t_x100  = compensateTempInt32(adc_T);
     const uint32_t p_q248 = compensatePressInt64(adc_P);
 
-    out.temp_c       = static_cast<float>(t_x100) * 0.01f;
-    out.pressure_hpa = (static_cast<float>(p_q248) / 256.0f) * 0.01f;
-    online_ = true;
+    out.temp_c            = static_cast<float>(t_x100) * 0.01f;
+    out.pressure_hpa      = (static_cast<float>(p_q248) / 256.0f) * 0.01f;
+    online_               = true;
     return true;
 }
 

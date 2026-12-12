@@ -1,6 +1,44 @@
-#pragma once
+/**
+ *******************************************************************************
+ * @file    types.hpp
+ * @brief   简要描述
+ *******************************************************************************
+ * @attention
+ *
+ * none
+ *
+ *******************************************************************************
+ * @note
+ *
+ * none
+ *
+ *******************************************************************************
+ * @author  MekLi
+ * @date    2026/12/12
+ * @version 1.0
+ *******************************************************************************
+ */
+/* Define to prevent recursive inclusion -----------------------------------------------------------------------------*/
 
+#ifndef SENSOR_DEMO_TYPES_HPP
+#define SENSOR_DEMO_TYPES_HPP
+
+/*-------- 1. includes and imports -----------------------------------------------------------------------------------*/
+
+
+/* I. interface */
+
+/* II. OS */
+
+/* III. middlewares */
+
+/* IV. drivers */
+
+/* V. standard lib */
 #include <stdint.h>
+
+/*-------- 2. data type ----------------------------------------------------------------------------------------------*/
+
 
 namespace core {
 
@@ -14,26 +52,26 @@ enum class ComfortLevel : uint8_t {
 };
 
 namespace AlarmBit {
-    constexpr uint8_t kTemp = 1U << 0;
-    constexpr uint8_t kHumi = 1U << 1;
-    constexpr uint8_t kLux  = 1U << 2;
+constexpr uint8_t kTemp = 1U << 0;
+constexpr uint8_t kHumi = 1U << 1;
+constexpr uint8_t kLux  = 1U << 2;
 }
 
 namespace OnlineBit {
-    constexpr uint8_t kDht22  = 1U << 0;
-    constexpr uint8_t kBh1750 = 1U << 1;
-    constexpr uint8_t kBmp280 = 1U << 2;
+constexpr uint8_t kDht22  = 1U << 0;
+constexpr uint8_t kBh1750 = 1U << 1;
+constexpr uint8_t kBmp280 = 1U << 2;
 }
 
 namespace DirtyBit {
-    constexpr uint16_t kTemp      = 1U << 0;
-    constexpr uint16_t kHumi      = 1U << 1;
-    constexpr uint16_t kLux       = 1U << 2;
-    constexpr uint16_t kPres      = 1U << 3;
-    constexpr uint16_t kDerived   = 1U << 4; // 露点 / 海拔 / 舒适度
-    constexpr uint16_t kAlarm     = 1U << 5;
-    constexpr uint16_t kTxDot     = 1U << 6;
-    constexpr uint16_t kAll       = 0xFFFFU;
+constexpr uint16_t kTemp      = 1U << 0;
+constexpr uint16_t kHumi      = 1U << 1;
+constexpr uint16_t kLux       = 1U << 2;
+constexpr uint16_t kPres      = 1U << 3;
+constexpr uint16_t kDerived   = 1U << 4; // 露点 / 海拔 / 舒适度
+constexpr uint16_t kAlarm     = 1U << 5;
+constexpr uint16_t kTxDot     = 1U << 6;
+constexpr uint16_t kAll       = 0xFFFFU;
 }
 
 // 全局统一环境数据快照（由 DataStore 唯一维护，UI 与上位机只读消费）
@@ -65,3 +103,25 @@ struct ThresholdConfig {
 };
 
 } // namespace core
+
+
+
+/*-------- 3. interface ---------------------------------------------------------------------------------------------*/
+
+
+
+
+/* C Interface */
+
+/*-------- 4. decorator ----------------------------------------------------------------------------------------------*/
+
+
+
+
+/*-------- 5. factories ----------------------------------------------------------------------------------------------*/
+
+
+
+
+
+#endif // SENSOR_DEMO_TYPES_HPP

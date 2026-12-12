@@ -1,45 +1,97 @@
+/**
+ *******************************************************************************
+ * @file    app_main.cpp
+ * @brief   简要描述
+ *******************************************************************************
+ * @attention
+ *
+ * none
+ *
+ *******************************************************************************
+ * @note
+ *
+ * none
+ *
+ *******************************************************************************
+ * @author  MekLi
+ * @date    2026/12/12
+ * @version 1.0
+ *******************************************************************************
+ */
+
+
+/* ------- define ----------------------------------------------------------------------------------------------------*/
+
+
+
+
+/* ------- include ---------------------------------------------------------------------------------------------------*/
+
 #include "config/board_pins.hpp"
-#include "config/sys_params.hpp"
 #include "config/default_thresholds.hpp"
-#include "core/hal_io.hpp"
+#include "config/sys_params.hpp"
 #include "core/data_store.hpp"
+#include "core/hal_io.hpp"
 #include "core/task_loop.hpp"
-#include "drivers/i2c_bus.hpp"
-#include "drivers/bmp280.hpp"
 #include "drivers/bh1750.hpp"
+#include "drivers/bmp280.hpp"
 #include "drivers/dht22.hpp"
+#include "drivers/i2c_bus.hpp"
 #include "drivers/st7789.hpp"
 #include "drivers/uart_link.hpp"
 #include "gfx/slot_renderer.hpp"
-#include "ui/ui_presenter.hpp"
 #include "spi.h"
+#include "ui/ui_presenter.hpp"
 #include "usart.h"
 
+
+
+/* ------- class prototypes-------------------------------------------------------------------------------------------*/
+
+
+
+
+
+/* ------- macro -----------------------------------------------------------------------------------------------------*/
+
+
+
+
+
+/* ------- variables -------------------------------------------------------------------------------------------------*/
 namespace {
 
-// 零堆全局静态装配（所有权唯一且编译期确定内存占用）
-core::DataStore   g_store;
-drv::I2cBus       g_i2c;
-drv::Bmp280       g_bmp280(g_i2c);
-drv::Bh1750       g_bh1750(g_i2c);
-drv::Dht22        g_dht22;
-drv::St7789       g_lcd(hspi3);
-drv::UartLink     g_uart(huart1);
-gfx::SlotRenderer g_renderer(g_lcd);
-ui::UiPresenter   g_presenter(g_renderer);
 
+// 零堆全局静态装配（所有权唯一且编译期确定内存占用）
+core::DataStore g_store;
+drv::I2cBus g_i2c;
+drv::Bmp280 g_bmp280(g_i2c);
+drv::Bh1750 g_bh1750(g_i2c);
+drv::Dht22 g_dht22;
+drv::St7789 g_lcd(hspi3);
+drv::UartLink g_uart(huart1);
+gfx::SlotRenderer g_renderer(g_lcd);
+ui::UiPresenter g_presenter(g_renderer);
+
+
+
+
+/* ------- function implement ----------------------------------------------------------------------------------------*/
 // 根据环境光照平滑映射 TIM4_CH2 背光亮度 (180..950 / 1000)
 uint16_t computeAutoBacklight(float lux) noexcept {
     constexpr float kMaxLux = 1000.0f;
-    float norm = lux / kMaxLux;
-    if (norm < 0.0f) norm = 0.0f;
-    if (norm > 1.0f) norm = 1.0f;
-    const uint16_t span = static_cast<uint16_t>(cfg::defaults::kBacklightMaxPermille -
-                                                cfg::defaults::kBacklightMinPermille);
+    float norm              = lux / kMaxLux;
+    if (norm < 0.0f)
+        norm = 0.0f;
+    if (norm > 1.0f)
+        norm = 1.0f;
+    const uint16_t span =
+        static_cast<uint16_t>(cfg::defaults::kBacklightMaxPermille - cfg::defaults::kBacklightMinPermille);
     return static_cast<uint16_t>(cfg::defaults::kBacklightMinPermille + norm * static_cast<float>(span));
 }
 
 } // namespace
+
 
 extern "C" void app_main(void) {
     // 1. 初始化微秒计时器(TIM6)、数据仓库、外设总线与中断
@@ -52,12 +104,8 @@ extern "C" void app_main(void) {
 
     // 2. 注入传感器运行参数并完成上电注册
     const drv::Bmp280::Config bmp_cfg = {
-        drv::bmp280::reg::kAddrSdoLow,
-        drv::bmp280::reg::Oversampling::X2,
-        drv::bmp280::reg::Oversampling::X16,
-        drv::bmp280::reg::PowerMode::Normal,
-        drv::bmp280::reg::IirFilter::X16,
-        drv::bmp280::reg::StandbyTime::Ms250,
+        drv::bmp280::reg::kAddrSdoLow,       drv::bmp280::reg::Oversampling::X2, drv::bmp280::reg::Oversampling::X16,
+        drv::bmp280::reg::PowerMode::Normal, drv::bmp280::reg::IirFilter::X16,   drv::bmp280::reg::StandbyTime::Ms250,
     };
     (void)g_bmp280.init(bmp_cfg);
 
@@ -81,7 +129,7 @@ extern "C" void app_main(void) {
     core::PeriodicTimer telemetry_tmr(cfg::sys::kTelemetryMs);
 
     uint32_t tx_pulse_until_ms = 0U;
-    const uint32_t boot_ms = core::hal::nowMs();
+    const uint32_t boot_ms     = core::hal::nowMs();
 
     // 5. 裸机主循环：事件优先 + 采样环 + 渲染环 + 上位机遥测环 + 空闲休眠
     while (true) {
@@ -101,8 +149,7 @@ extern "C" void app_main(void) {
         }
 
         // [C] TX 心跳灯超时熄灭
-        if (g_store.data().tx_active &&
-            static_cast<int32_t>(core::hal::nowMs() - tx_pulse_until_ms) >= 0) {
+        if (g_store.data().tx_active && static_cast<int32_t>(core::hal::nowMs() - tx_pulse_until_ms) >= 0) {
             g_store.setTxActive(false);
         }
 
@@ -132,8 +179,7 @@ extern "C" void app_main(void) {
         }
 
         // [E] DHT22 采样环 (上电满 2s 后每 2000 ms 启动一次硬件捕获)
-        if ((core::hal::nowMs() - boot_ms) >= drv::dht22::reg::kPowerOnStableMs &&
-            dht_sensor_tmr.due()) {
+        if ((core::hal::nowMs() - boot_ms) >= drv::dht22::reg::kPowerOnStableMs && dht_sensor_tmr.due()) {
             (void)g_dht22.startSample();
         }
 

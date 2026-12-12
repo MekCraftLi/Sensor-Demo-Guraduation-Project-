@@ -1,9 +1,9 @@
 #pragma once
 
-#include <stdint.h>
-#include "gfx/gfx_types.hpp"
-#include "drivers/st7789.hpp"
 #include "config/sys_params.hpp"
+#include "drivers/st7789.hpp"
+#include "gfx/gfx_types.hpp"
+#include <stdint.h>
 
 namespace gfx {
 
