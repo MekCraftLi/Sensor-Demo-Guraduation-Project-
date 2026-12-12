@@ -1,20 +1,20 @@
 /**
  *******************************************************************************
  * @file    task_loop.hpp
- * @brief   简要描述
+ * @brief   裸机协作式周期任务器（非阻塞、抗 32 位回绕）
  *******************************************************************************
  * @attention
  *
- * none
+ * due() 依赖 core::hal::nowMs()，使用前必须完成 HAL 初始化（上电即满足）。
  *
  *******************************************************************************
  * @note
  *
- * none
+ * 将上一次触发时刻与当前时刻做无符号相减，天然处理 32 位毫秒计数回绕。
  *
  *******************************************************************************
  * @author  MekLi
- * @date    2026/12/12
+ * @date    2026/12/13
  * @version 1.0
  *******************************************************************************
  */
@@ -47,12 +47,25 @@
 
 namespace core {
 
-// 极简裸机非阻塞周期任务器（直接内联读 g_sys_ms / uwTick，天然防 32 位回绕）
+/**
+ * @brief 极简裸机非阻塞周期任务器
+ *
+ * 直接内联读取系统毫秒计数，首次调用立即到期。
+ */
 class PeriodicTimer {
-public:
+  public:
+    /**
+     * @brief 构造周期任务器
+     * @param period_ms 触发周期（ms）
+     */
     explicit constexpr PeriodicTimer(uint32_t period_ms) noexcept
         : period_ms_(period_ms), last_ms_(0U), started_(false) {}
 
+    /**
+     * @brief 判断本周期是否到期
+     * @retval true 已到期（内部自动更新上次触发时刻）
+     * @retval false 未到期
+     */
     bool due() noexcept {
         const uint32_t now = hal::nowMs();
         if (!started_) {
@@ -67,15 +80,18 @@ public:
         return false;
     }
 
+    /**
+     * @brief 重置计时起点为当前时刻
+     */
     void reset() noexcept {
         last_ms_ = hal::nowMs();
         started_ = true;
     }
 
-private:
-    uint32_t period_ms_;
-    uint32_t last_ms_;
-    bool     started_;
+  private:
+    uint32_t period_ms_; // 触发周期
+    uint32_t last_ms_;   // 上次触发时刻
+    bool started_;       // 是否已首次调用
 };
 
 } // namespace core

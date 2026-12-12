@@ -1,7 +1,7 @@
 /**
  *******************************************************************************
  * @file    bh1750.cpp
- * @brief   简要描述
+ * @brief   BH1750FVI 光照传感器驱动实现：指令封装与照度换算
  *******************************************************************************
  * @attention
  *
@@ -10,11 +10,11 @@
  *******************************************************************************
  * @note
  *
- * none
+ * 照度换算系数按手册 P6 的 1.2 lx/count 基准，并按 MTreg 与量程比例修正。
  *
  *******************************************************************************
  * @author  MekLi
- * @date    2026/12/12
+ * @date    2026/12/13
  * @version 1.0
  *******************************************************************************
  */
@@ -52,10 +52,21 @@
 
 /* ------- function implement ----------------------------------------------------------------------------------------*/
 
+
 namespace drv {
 
+/**
+ * @brief 写入单字节指令
+ * @param op 指令码
+ * @return 总线写入结果
+ */
 bool Bh1750::writeOpcode(uint8_t op) noexcept { return bus_.writeRaw(cfg_.addr7, &op, 1U); }
 
+/**
+ * @brief 完成传感器上电与测量模式配置
+ * @param cfg 初始化参数
+ * @return 是否初始化成功
+ */
 bool Bh1750::init(const Config& cfg) noexcept {
     cfg_    = cfg;
     online_ = false;
@@ -76,6 +87,11 @@ bool Bh1750::init(const Config& cfg) noexcept {
     return true;
 }
 
+/**
+ * @brief 设置测量时间寄存器（灵敏度调节）
+ * @param mtreg MTreg 值，越界时钳位
+ * @return 是否写入成功
+ */
 bool Bh1750::setMtreg(uint8_t mtreg) noexcept {
     if (mtreg < bh1750::reg::kMtregMin)
         mtreg = bh1750::reg::kMtregMin;
@@ -85,6 +101,11 @@ bool Bh1750::setMtreg(uint8_t mtreg) noexcept {
     return writeOpcode(bh1750::reg::packMtregHigh(mtreg)) && writeOpcode(bh1750::reg::packMtregLow(mtreg));
 }
 
+/**
+ * @brief 读取一次照度值
+ * @param out_lux 输出照度（lx）
+ * @return 是否读取成功
+ */
 bool Bh1750::readLux(float& out_lux) noexcept {
     uint8_t buf[2]{};
     if (!bus_.readRaw(cfg_.addr7, buf, 2U)) {

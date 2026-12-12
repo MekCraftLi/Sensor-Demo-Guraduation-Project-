@@ -1,7 +1,7 @@
 /**
  *******************************************************************************
  * @file    bmp280.cpp
- * @brief   简要描述
+ * @brief   BMP280 驱动实现：校准系数解析、Bosch 定点补偿与数据读取
  *******************************************************************************
  * @attention
  *
@@ -10,7 +10,7 @@
  *******************************************************************************
  * @note
  *
- * none
+ * 补偿算法严格按 Bosch 手册 3.12 节的整数流程实现，避免 MCU 浮点误差。
  *
  *******************************************************************************
  * @author  MekLi
@@ -57,12 +57,27 @@
 namespace drv {
 
 namespace {
+/**
+ * @brief 读取小端 16 位无符号数
+ * @param p 字节指针
+ * @return 解析结果
+ */
 inline uint16_t leU16(const uint8_t* p) noexcept {
     return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8U);
 }
+
+/**
+ * @brief 读取小端 16 位有符号数
+ * @param p 字节指针
+ * @return 解析结果
+ */
 inline int16_t leS16(const uint8_t* p) noexcept { return static_cast<int16_t>(leU16(p)); }
 } // namespace
 
+/**
+ * @brief 软复位器件
+ * @return 是否复位成功
+ */
 bool Bmp280::softReset() noexcept {
     if (!bus_.writeReg(cfg_.addr7, bmp280::reg::kReset, bmp280::reg::kSoftReset)) {
         return false;
@@ -71,6 +86,11 @@ bool Bmp280::softReset() noexcept {
     return true;
 }
 
+/**
+ * @brief 校验芯片并读取校准系数后写入测量配置
+ * @param cfg 初始化参数
+ * @return 是否初始化成功
+ */
 bool Bmp280::init(const Config& cfg) noexcept {
     cfg_       = cfg;
     online_    = false;
@@ -114,7 +134,11 @@ bool Bmp280::init(const Config& cfg) noexcept {
     return true;
 }
 
-// Bosch 手册 3.12 节官方 32-bit 定点温度补偿（返回值 0.01 °C）
+/**
+ * @brief Bosch 手册 3.12 节官方 32-bit 定点温度补偿
+ * @param adc_T 温度 ADC 原始值
+ * @return 温度，单位 0.01 °C
+ */
 int32_t Bmp280::compensateTempInt32(int32_t adc_T) noexcept {
     const int32_t var1 =
         ((((adc_T >> 3) - (static_cast<int32_t>(calib_.dig_T1) << 1))) * static_cast<int32_t>(calib_.dig_T2)) >> 11;
@@ -124,7 +148,11 @@ int32_t Bmp280::compensateTempInt32(int32_t adc_T) noexcept {
     return (t_fine_ * 5 + 128) >> 8;
 }
 
-// Bosch 手册 3.12 节官方 64-bit 高精度气压补偿（返回值 Q24.8 Pa）
+/**
+ * @brief Bosch 手册 3.12 节官方 64-bit 高精度气压补偿
+ * @param adc_P 气压 ADC 原始值
+ * @return 气压，Q24.8 格式（Pa）
+ */
 uint32_t Bmp280::compensatePressInt64(int32_t adc_P) const noexcept {
     int64_t var1 = static_cast<int64_t>(t_fine_) - 128000;
     int64_t var2 = var1 * var1 * static_cast<int64_t>(calib_.dig_P6);
@@ -144,6 +172,11 @@ uint32_t Bmp280::compensatePressInt64(int32_t adc_P) const noexcept {
     return static_cast<uint32_t>(p);
 }
 
+/**
+ * @brief 读取一次温度与气压
+ * @param out 输出测量结果
+ * @return 是否读取成功
+ */
 bool Bmp280::read(Reading& out) noexcept {
     // 手册 3.9 节：一次性突发读出 0xF7..0xFC 共 6 字节，防止高低字节跨帧错位
     uint8_t buf[6]{};
