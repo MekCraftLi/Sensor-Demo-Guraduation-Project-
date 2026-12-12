@@ -1,20 +1,20 @@
 /**
  *******************************************************************************
  * @file    app_main.cpp
- * @brief   简要描述
+ * @brief   应用层入口：装配传感器/显示/通信模块并调度裸机协作式主循环
  *******************************************************************************
  * @attention
  *
- * none
+ * 必须在 CubeMX 完成时钟与外设初始化后由 main() 调用，函数不会返回。
  *
  *******************************************************************************
  * @note
  *
- * none
+ * 主循环采用事件优先 + 周期任务模型，空闲时进入 WFI 低功耗并在中断中瞬间唤醒。
  *
  *******************************************************************************
  * @author  MekLi
- * @date    2026/12/12
+ * @date    2026/12/13
  * @version 1.0
  *******************************************************************************
  */
@@ -46,6 +46,7 @@
 
 
 
+
 /* ------- class prototypes-------------------------------------------------------------------------------------------*/
 
 
@@ -59,25 +60,33 @@
 
 
 /* ------- variables -------------------------------------------------------------------------------------------------*/
+
 namespace {
 
-
 // 零堆全局静态装配（所有权唯一且编译期确定内存占用）
-core::DataStore g_store;
-drv::I2cBus g_i2c;
-drv::Bmp280 g_bmp280(g_i2c);
-drv::Bh1750 g_bh1750(g_i2c);
-drv::Dht22 g_dht22;
-drv::St7789 g_lcd(hspi3);
-drv::UartLink g_uart(huart1);
-gfx::SlotRenderer g_renderer(g_lcd);
-ui::UiPresenter g_presenter(g_renderer);
+core::DataStore g_store;                 // 全局数据仓库
+drv::I2cBus g_i2c;                       // 传感器共享 I2C 总线
+drv::Bmp280 g_bmp280(g_i2c);             // 气压/温度传感器
+drv::Bh1750 g_bh1750(g_i2c);             // 光照传感器
+drv::Dht22 g_dht22;                      // 温湿度传感器
+drv::St7789 g_lcd(hspi3);                // 240x240 SPI 彩屏
+drv::UartLink g_uart(huart1);            // 上位机串口链路
+gfx::SlotRenderer g_renderer(g_lcd);     // 条带式渲染器
+ui::UiPresenter g_presenter(g_renderer); // V3-C 界面更新器
 
-
+} // namespace
 
 
 /* ------- function implement ----------------------------------------------------------------------------------------*/
-// 根据环境光照平滑映射 TIM4_CH2 背光亮度 (180..950 / 1000)
+
+
+namespace {
+
+/**
+ * @brief 根据环境光照平滑映射背光亮度
+ * @param lux 当前照度（lx）
+ * @return 背光千分比，范围 180..950
+ */
 uint16_t computeAutoBacklight(float lux) noexcept {
     constexpr float kMaxLux = 1000.0f;
     float norm              = lux / kMaxLux;
@@ -92,7 +101,9 @@ uint16_t computeAutoBacklight(float lux) noexcept {
 
 } // namespace
 
-
+/**
+ * @brief 应用主入口：初始化外设与服务，随后进入永不退出的主循环
+ */
 extern "C" void app_main(void) {
     // 1. 初始化微秒计时器(TIM6)、数据仓库、外设总线与中断
     core::hal::initMicrosTimer();
